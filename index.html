@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="3com"/>
+<meta name="theme-color" content="#1a3a6b"/>
+<title>3com</title>
+
+<!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
+
+<style>
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;}
+:root{
+  --blue:#1a3a6b;--blue2:#2563a8;--red:#b03030;
+  --bg:#f0f6ff;--card:#fff;--border:#c5d8f0;--sub:#5b82b8;
+}
+
+/* ── LOGIN ── */
+#login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#0a1e3d 0%,#1a3a6b 50%,#8b1a1a 100%);
+  padding:1rem;
+}
+.login-card{
+  background:transparent;width:100%;max-width:820px;
+  display:grid;grid-template-columns:1fr 1fr;
+  border-radius:22px;overflow:hidden;
+  box-shadow:0 24px 70px rgba(0,0,0,.55);
+}
+.login-left{
+  background:linear-gradient(175deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,.02) 100%);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.13);
+  border-left:none;border-radius:22px 0 0 22px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:3rem 2rem;gap:18px;
+}
+.login-brand-wrap{
+  display:flex;align-items:center;gap:0;
+  background:rgba(0,0,0,.25);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:14px;
+  padding:14px 28px;
+  box-shadow:0 4px 24px rgba(0,0,0,.3);
+  direction:ltr;
+}
+.login-brand-3{
+  font-size:90px;font-weight:900;color:#e74c3c;
+  line-height:1;font-family:'Arial Black','Impact',sans-serif;
+  text-shadow:0 0 30px rgba(231,76,60,.6),2px 2px 0 rgba(0,0,0,.3);
+  letter-spacing:0;
+}
+.login-brand-com{
+  font-size:54px;font-weight:800;color:#ffffff;
+  line-height:1;font-family:'Arial Black','Impact',sans-serif;
+  letter-spacing:3px;
+  text-shadow:1px 1px 0 rgba(0,0,0,.4),0 2px 12px rgba(255,255,255,.1);
+  padding-bottom:6px;
+  align-self:flex-end;
+  margin-right:0;
+}
+.login-brand-line{width:100px;height:2px;background:linear-gradient(90deg,transparent,#e74c3c,#2563a8,transparent);border-radius:2px;}
+.login-brand-sub{font-size:11px;color:rgba(255,255,255,.65);letter-spacing:4px;text-align:center;text-transform:uppercase;font-weight:500;}
+.login-right{
+  background:#fff;
+  border-radius:0 22px 22px 0;
+  padding:2.8rem 2.2rem;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.login-right-title{font-size:20px;font-weight:800;color:var(--blue);margin-bottom:4px;}
+.login-right-sub{font-size:12px;color:var(--sub);margin-bottom:1.6rem;}
+.login-right label{font-size:11px;font-weight:700;color:var(--blue);display:block;margin-bottom:4px;margin-top:13px;}
+.login-right input{
+  width:100%;padding:10px 13px;font-size:13px;
+  border:1.5px solid var(--border);border-radius:9px;
+  background:#f5f9ff;color:var(--blue);
+}
+.login-right input:focus{outline:none;border-color:var(--blue2);}
+.btn-login{
+  width:100%;margin-top:18px;padding:12px;
+  background:linear-gradient(90deg,#1a3a6b,#8b1a1a);
+  color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:800;
+  cursor:pointer;letter-spacing:1px;
+}
+.btn-login:hover{opacity:.9;}
+.login-err{color:#b03030;font-size:11px;margin-top:7px;display:none;}
+.btn-link{background:none;border:none;color:var(--sub);font-size:11px;cursor:pointer;margin-top:10px;text-decoration:underline;display:block;text-align:center;}
+@media(max-width:580px){
+  .login-card{grid-template-columns:1fr;}
+  .login-left{border-radius:22px 22px 0 0;padding:2.2rem 1.5rem;}
+  .login-brand-3{font-size:72px;}.login-brand-com{font-size:42px;}
+  .login-right{border-radius:0 0 22px 22px;padding:2rem 1.5rem;}
+}
+
+/* ── APP ── */
+#app-screen{display:none;min-height:100vh;flex-direction:column;background:var(--bg);}
+.topbar{background:linear-gradient(100deg,#1a3a6b,#2563a8 70%,#3a7bd5);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:5px 12px;}
+.topbar-left{display:flex;align-items:center;gap:8px;}
+.topbar-logo-wrap{width:46px;height:46px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.topbar-logo-wrap img{width:100%;height:100%;object-fit:contain;}
+.topbar-name{font-size:15px;font-weight:800;color:#fff;}
+.topbar-sub{font-size:9px;color:rgba(255,255,255,.7);}
+.user-badge{font-size:11px;color:rgba(255,255,255,.8);}
+.btn-logout{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;}
+.btn-chgpass{background:rgba(255,193,7,.18);border:1px solid rgba(255,193,7,.4);color:#ffe082;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;}
+.btn-chgpass:hover{background:rgba(255,193,7,.32);}
+
+.tabs{display:flex;background:#e8f0ff;border-bottom:2px solid #c5d8f0;padding:0 10px;flex-wrap:wrap;}
+.tab-btn{padding:6px 12px;font-size:12px;cursor:pointer;border:none;background:none;color:var(--sub);border-bottom:2.5px solid transparent;margin-bottom:-2px;font-weight:600;white-space:nowrap;}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--red);}
+.tab-btn:hover:not(.active){color:var(--blue2);}
+.tab-btn.dtab{color:#0369a1;}
+.tab-btn.dtab.active{border-bottom-color:#0369a1;color:#0369a1;}
+
+.content{padding:9px;flex:1;}
+.tab-panel{display:none;}.tab-panel.active{display:block;}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin-bottom:9px;}
+.stat-card{background:#fff;border-radius:8px;padding:7px 10px;border:1.5px solid var(--border);}
+.stat-label{font-size:10px;color:var(--sub);margin-bottom:2px;}
+.stat-num{font-size:17px;font-weight:800;}
+.stat-num.blue{color:var(--blue2);}.stat-num.amber{color:#d97706;}.stat-num.green{color:#15803d;}.stat-num.red{color:var(--red);}.stat-num.cyan{color:#0369a1;}
+
+/* ── COST RANGE ── */
+.cost-range-card{background:#fff;border-radius:8px;border:1.5px solid #8fcfa3;padding:9px 12px;margin-bottom:9px;}
+.cost-range-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.crl{font-size:11px;font-weight:700;color:#15803d;white-space:nowrap;}
+.cost-range-input{padding:5px 8px;font-size:11px;border:1.5px solid var(--border);border-radius:6px;background:#f5f9ff;color:var(--blue);}
+.cost-range-total{background:linear-gradient(90deg,#15803d,#22c55e);color:#fff;border-radius:8px;padding:5px 13px;font-size:13px;font-weight:800;white-space:nowrap;margin-right:auto;}
+.btn-calc{padding:5px 11px;background:linear-gradient(90deg,#1a3a6b,#2563a8);color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;}
+
+/* ── TABLE / SEARCH ── */
+.section-title{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:7px;}
+.table-wrap{background:#fff;border-radius:8px;border:1.5px solid var(--border);overflow:hidden;}
+.search-bar{padding:6px 10px;border-bottom:1px solid #e3eeff;display:flex;gap:6px;align-items:center;background:#f5f9ff;flex-wrap:wrap;}
+.search-bar input{flex:1;min-width:100px;padding:5px 8px;font-size:12px;border:1.5px solid var(--border);border-radius:6px;background:#fff;color:var(--blue);}
+.search-bar input:focus{outline:none;border-color:var(--blue2);}
+.filter-sel{padding:5px 8px;font-size:11px;border:1.5px solid var(--border);border-radius:6px;background:#fff;color:var(--blue);font-weight:600;}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+th{background:#e8f0ff;color:var(--blue);padding:5px 6px;text-align:right;font-weight:700;border-bottom:1.5px solid var(--border);white-space:nowrap;font-size:10px;}
+td{padding:5px 6px;border-bottom:1px solid #f0f6ff;color:var(--blue);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#f5f9ff;}
+.status-badge{padding:2px 7px;border-radius:20px;font-size:9px;font-weight:700;display:inline-block;}
+.s-فحص{background:#fff3e0;color:#d97706;}
+.s-انتهى{background:#dcfce7;color:#15803d;}
+.s-رفض{background:#fee2e2;color:#b03030;}
+.s-تسليم{background:#e0f2fe;color:#0369a1;}
+.s-انتظار{background:#ede9fe;color:#6d28d9;}
+.action-btns{display:flex;gap:2px;flex-wrap:wrap;}
+.btn-status{padding:2px 6px;font-size:9px;border-radius:14px;border:none;cursor:pointer;font-weight:700;}
+.btn-فحص{background:#fff3e0;color:#d97706;}.btn-فحص:hover{background:#fed7aa;}
+.btn-انتهى{background:#dcfce7;color:#15803d;}.btn-انتهى:hover{background:#bbf7d0;}
+.btn-رفض{background:#fee2e2;color:#b03030;}.btn-رفض:hover{background:#fecaca;}
+.btn-تسليم{background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;}.btn-تسليم:hover{background:#bae6fd;}
+.btn-انتظار{background:#ede9fe;color:#6d28d9;}.btn-انتظار:hover{background:#ddd6fe;}
+.field-locked{opacity:.7;cursor:not-allowed!important;background:#eef2f7!important;}
+.btn-edit-row{padding:2px 6px;font-size:9px;border-radius:14px;border:1px solid var(--border);background:none;cursor:pointer;color:var(--blue2);}
+.btn-del{padding:2px 6px;font-size:9px;border-radius:14px;border:none;background:none;cursor:pointer;color:var(--red);}
+.btn-locked{padding:2px 6px;font-size:9px;border-radius:14px;border:1px dashed #b0bec5;background:#f5f9ff;cursor:pointer;color:#b0bec5;}
+.final-cost-badge{background:#dcfce7;color:#15803d;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:800;border:1px solid #8fcfa3;}
+
+/* ── FORM (compact) ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.form-group{display:flex;flex-direction:column;gap:3px;}
+.form-group.full{grid-column:1/-1;}
+.form-group.g3{grid-column:span 1;}
+.form-group label{font-size:10px;font-weight:700;}
+.form-group input,.form-group textarea,.form-group select{padding:5px 8px;font-size:12px;border:1.5px solid var(--border);border-radius:6px;background:#f5f9ff;color:var(--blue);}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{outline:none;border-color:var(--blue2);}
+.form-group textarea{resize:vertical;min-height:46px;font-size:12px;}
+.color-box{padding:7px 9px;border-radius:8px;border:1.5px solid;}
+.grp-blue{background:#ddeeff;border-color:#90b8e8;}
+.grp-teal{background:#e0f7fa;border-color:#7ecfe8;}
+.grp-green{background:#e8f5e9;border-color:#8fcfa3;}
+.grp-purple{background:#f3e5f5;border-color:#ce93d8;}
+.grp-amber{background:#fffbeb;border-color:#fcd34d;}
+.grp-red{background:#fff0f0;border-color:#f5a0a0;}
+.grp-cyan{background:#e0f2fe;border-color:#7dd3fc;}
+.form-section-label{font-size:10px;font-weight:800;margin-bottom:3px;}
+.form-actions{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;}
+.btn-primary{padding:6px 14px;background:linear-gradient(90deg,#1a3a6b,#2563a8);color:#fff;border:none;border-radius:7px;font-size:12px;cursor:pointer;font-weight:700;}
+.btn-primary:hover{opacity:.9;}
+.btn-warning{padding:6px 14px;background:linear-gradient(90deg,#b03030,#d44);color:#fff;border:none;border-radius:7px;font-size:12px;cursor:pointer;font-weight:700;}
+.btn-secondary{padding:6px 14px;background:none;border:1.5px solid var(--border);color:var(--blue);border-radius:7px;font-size:12px;cursor:pointer;font-weight:700;}
+.btn-dsave{padding:6px 14px;background:linear-gradient(90deg,#15803d,#22c55e);color:#fff;border:none;border-radius:7px;font-size:12px;cursor:pointer;font-weight:700;}
+.btn-dconfirm{padding:6px 14px;background:linear-gradient(90deg,#0369a1,#0ea5e9);color:#fff;border:none;border-radius:7px;font-size:12px;cursor:pointer;font-weight:700;}
+
+/* ── BRAND PICKER ── */
+.brand-picker-wrap{position:relative;}
+.brand-picker-btn{width:100%;padding:5px 8px;font-size:12px;border:1.5px solid #ce93d8;border-radius:6px;background:#f9f0ff;color:#6a1b9a;cursor:pointer;text-align:right;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:4px;}
+.brand-picker-btn:hover{background:#f3e5f5;}
+.brand-picker-btn .bpb-val{flex:1;text-align:right;}
+.brand-picker-btn .bpb-arr{font-size:10px;color:#9c27b0;}
+.brand-dropdown{position:absolute;top:100%;right:0;left:0;background:#fff;border:1.5px solid var(--border);border-radius:9px;z-index:200;margin-top:2px;box-shadow:0 6px 22px rgba(26,58,107,.14);display:none;max-height:240px;overflow-y:auto;}
+.brand-dropdown.open{display:block;}
+.brand-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;}
+.brand-item{padding:6px 8px;font-size:11px;font-weight:700;color:var(--blue);cursor:pointer;border-bottom:1px solid #f0f6ff;text-align:center;border-left:1px solid #f0f6ff;}
+.brand-item:hover{background:#e8f0ff;color:#6a1b9a;}
+.brand-item.selected{background:#e8f0ff;color:#6a1b9a;font-weight:800;}
+
+/* ── MODEL AUTOCOMPLETE ── */
+.model-ac-wrap{position:relative;}
+.model-ac-input{width:100%;padding:5px 8px;font-size:12px;border:1.5px solid #ce93d8;border-radius:6px;background:#f9f0ff;color:#6a1b9a;}
+.model-ac-input:focus{outline:none;border-color:#9c27b0;}
+.model-ac-input:disabled{background:#f0f0f0;color:#b0bec5;cursor:not-allowed;}
+.model-ac-list{position:absolute;top:100%;right:0;left:0;background:#fff;border:1.5px solid var(--border);border-radius:9px;z-index:190;margin-top:2px;box-shadow:0 6px 22px rgba(26,58,107,.13);max-height:200px;overflow-y:auto;display:none;}
+.model-ac-list.open{display:block;}
+.model-ac-item{padding:6px 10px;font-size:12px;color:var(--blue);cursor:pointer;border-bottom:1px solid #f0f6ff;}
+.model-ac-item:hover{background:#e8f0ff;}
+.model-ac-item:last-child{border-bottom:none;}
+
+/* ── STAFF ── */
+.staff-wrap select{width:100%;padding:5px 8px;font-size:12px;border:1.5px solid var(--border);border-radius:6px;background:#f5f9ff;color:var(--blue);cursor:pointer;}
+.staff-wrap select:focus{outline:none;border-color:var(--blue2);}
+
+/* ── PHONE HINT ── */
+.phone-hint{background:#e8f0ff;border-radius:6px;padding:5px 9px;font-size:11px;color:var(--blue2);margin-top:3px;display:none;cursor:pointer;border:1px solid #90b8e8;}
+.phone-hint:hover{background:#ddeeff;}
+.phone-hint strong{display:block;font-size:12px;font-weight:800;}
+
+/* ── NAME AUTOCOMPLETE ── */
+.name-ac-wrap{position:relative;}
+.name-ac-list{position:absolute;top:100%;right:0;left:0;background:#fff;border:1.5px solid var(--blue2);border-radius:8px;z-index:199;margin-top:2px;box-shadow:0 5px 18px rgba(26,58,107,.14);max-height:180px;overflow-y:auto;display:none;}
+.name-ac-list.open{display:block;}
+.name-ac-item{padding:6px 10px;font-size:12px;color:var(--blue);cursor:pointer;border-bottom:1px solid #f0f6ff;display:flex;justify-content:space-between;align-items:center;}
+.name-ac-item:hover{background:#e8f0ff;}
+.name-ac-item:last-child{border-bottom:none;}
+.name-ac-sub{font-size:10px;color:var(--sub);}
+
+/* ── MODALS ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:#fff;border-radius:12px;padding:1.2rem;width:90%;max-width:380px;border:1.5px solid var(--border);box-shadow:0 8px 36px rgba(26,58,107,.18);}
+.modal-title{font-size:14px;font-weight:800;color:var(--blue);margin-bottom:10px;text-align:center;}
+.mf{display:flex;flex-direction:column;gap:3px;margin-bottom:8px;}
+.mf label{font-size:10px;font-weight:700;color:var(--blue);}
+.mf input{padding:6px 9px;font-size:12px;border:1.5px solid var(--border);border-radius:6px;background:#f5f9ff;color:var(--blue);}
+.mf input:focus{outline:none;border-color:var(--blue2);}
+.m-actions{display:flex;gap:6px;margin-top:10px;}
+.m-err{color:var(--red);font-size:11px;margin-top:4px;display:none;}
+.utbl{width:100%;border-collapse:collapse;font-size:11px;margin-top:10px;}
+.utbl th{background:#e8f0ff;color:var(--blue);padding:5px 7px;font-weight:700;text-align:right;font-size:10px;}
+.utbl td{padding:5px 7px;border-bottom:1px solid #f0f6ff;}
+.btn-du{padding:2px 7px;font-size:9px;border-radius:14px;border:none;background:#fee2e2;color:#b03030;cursor:pointer;font-weight:700;}
+
+/* ── EXPORT BAR ── */
+.export-bar{padding:6px 10px;border-bottom:1px solid #e3eeff;display:flex;gap:6px;align-items:center;background:#f0fbf4;flex-wrap:wrap;}
+.export-bar label{font-size:10px;font-weight:700;color:#15803d;white-space:nowrap;}
+.export-bar input[type=date]{padding:4px 7px;font-size:11px;border:1.5px solid #8fcfa3;border-radius:6px;background:#fff;color:#15803d;}
+.btn-export-xl{padding:5px 12px;background:linear-gradient(90deg,#15803d,#22c55e);color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;}
+.btn-export-xl:hover{opacity:.88;}
+
+/* ── DELIVERY CONFIRM POPUP ── */
+.dlv-box{background:#fff;border-radius:14px;padding:1.4rem;width:90%;max-width:360px;border:2px solid #7dd3fc;box-shadow:0 8px 36px rgba(3,105,161,.2);}
+.dlv-title{font-size:14px;font-weight:800;color:#0369a1;margin-bottom:8px;text-align:center;}
+.dlv-info{background:#f0f9ff;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:var(--blue);}
+.dlv-info strong{display:block;font-size:14px;font-weight:800;margin-bottom:3px;}
+.dlv-cost{background:#e8f5e9;border-radius:8px;padding:8px 12px;margin-bottom:10px;}
+.dlv-cost label{font-size:10px;font-weight:700;color:#15803d;display:block;margin-bottom:4px;}
+.dlv-cost input{width:100%;padding:7px;font-size:14px;font-weight:800;border:1.5px solid #8fcfa3;border-radius:6px;background:#fff;color:#15803d;text-align:center;}
+.btn-cdlv{width:100%;padding:9px;background:linear-gradient(90deg,#0369a1,#0ea5e9);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;}
+
+/* ── UNLOCK POPUP ── */
+.ulk-box{background:#fff;border-radius:12px;padding:1.3rem;width:90%;max-width:340px;border:2px solid #fcd34d;box-shadow:0 8px 36px rgba(180,120,0,.15);}
+.ulk-title{font-size:14px;font-weight:800;color:#d97706;margin-bottom:8px;text-align:center;}
+.ulk-warn{background:#fffbeb;border-radius:7px;padding:7px 10px;font-size:11px;color:#d97706;margin-bottom:10px;text-align:center;border:1px solid #fcd34d;}
+
+/* ── DELIVERY PANEL ── */
+.dlv-panel-hdr{background:linear-gradient(100deg,#e0f2fe,#f0f9ff);border-radius:8px;padding:8px 12px;margin-bottom:8px;border:1.5px solid #7dd3fc;display:flex;align-items:center;gap:7px;}
+.dlv-panel-hdr span{font-size:12px;font-weight:800;color:#0369a1;}
+
+/* ── CHANGE PASSWORD MODAL ── */
+.chgpass-box{background:#fff;border-radius:13px;padding:1.3rem;width:90%;max-width:340px;border:2px solid #fcd34d;box-shadow:0 8px 32px rgba(180,120,0,.18);}
+.chgpass-title{font-size:14px;font-weight:800;color:#d97706;margin-bottom:12px;text-align:center;}
+
+.empty-state{text-align:center;padding:1.5rem;color:#b0bec5;font-size:12px;}
+.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#1a3a6b,#2563a8);color:#fff;padding:7px 18px;border-radius:8px;font-size:12px;font-weight:600;z-index:999;display:none;box-shadow:0 2px 12px rgba(26,58,107,.2);}
+.toast.show{display:block;}
+
+@media(max-width:560px){
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .form-grid{grid-template-columns:1fr;}
+  .form-group.full{grid-column:1/-1;}
+  .cost-range-row{flex-direction:column;align-items:flex-start;}
+  .cost-range-total{margin-right:0;}
+  .brand-grid{grid-template-columns:repeat(2,1fr);}
+  .tab-btn{padding:6px 9px;font-size:11px;}
+  .dash-title{font-size:14px;}
+  .bars{height:105px;}
+  .staff-grid{grid-template-columns:1fr 1fr;}
+  .sales-card{flex-direction:column;align-items:stretch;gap:8px;}
+  .sales-val{font-size:19px;}
+  .spark{max-width:100%;height:40px;}
+  .topbar-name{font-size:11px!important;}
+  .btn-chgpass,.btn-logout{padding:4px 7px;font-size:10px;}
+}
+/* iOS safe area */
+body{padding-bottom:env(safe-area-inset-bottom,0);}
+.topbar{padding-top:max(5px,env(safe-area-inset-top,0));padding-right:max(12px,env(safe-area-inset-right,0));padding-left:max(12px,env(safe-area-inset-left,0));}
+/* Better touch targets */
+.btn-status,.btn-edit-row,.btn-del,.btn-locked{min-height:28px;}
+.tab-btn{min-height:38px;-webkit-tap-highlight-color:transparent;}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+input,select,textarea{font-size:16px!important;} /* prevent iOS zoom on focus */
+.form-group input,.form-group textarea,.form-group select{font-size:14px!important;}
+/* Users panel in dashboard */
+.users-panel{background:#fff;border-radius:8px;border:1.5px solid var(--border);padding:12px;margin-top:10px;}
+.users-panel-title{font-size:13px;font-weight:800;color:var(--blue);margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.users-panel-title span{background:#e8f0ff;border-radius:6px;padding:2px 8px;font-size:11px;}
+.users-panel-body{display:none;}
+.users-panel-body.open{display:block;}
+.utbl-wrap{overflow-x:auto;margin-top:8px;}
+.add-user-form{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end;margin-bottom:8px;}
+.add-user-form input{padding:6px 9px;font-size:12px;border:1.5px solid var(--border);border-radius:6px;background:#f5f9ff;color:var(--blue);}
+.add-user-form input:focus{outline:none;border-color:var(--blue2);}
+@media(max-width:480px){.add-user-form{grid-template-columns:1fr;}}
+/* Connection status */
+.conn-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:4px;}
+.conn-dot.online{background:#22c55e;box-shadow:0 0 6px #22c55e;}
+.conn-dot.offline{background:#ef4444;box-shadow:0 0 6px #ef4444;}
+.conn-dot.syncing{background:#f59e0b;box-shadow:0 0 6px #f59e0b;}
+
+/* ── UNIFIED SVG ICONS ── */
+.ic{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;display:inline-block;
+  vertical-align:-0.18em;flex-shrink:0;margin-inline-end:5px;}
+.form-section-label .ic,.section-title .ic,.crl .ic{margin-inline-end:5px;}
+button .ic{margin-inline-end:4px;}
+.tab-btn .ic{width:1em;height:1em;vertical-align:-0.12em;}
+.status-badge .ic,.btn-status .ic,.btn-locked .ic{width:.95em;height:.95em;margin-inline-end:3px;vertical-align:-0.1em;}
+
+/* ── DASHBOARD ANALYTICS ── */
+.dash-title{display:flex;align-items:center;font-size:16px;font-weight:800;color:var(--blue);margin-bottom:9px;}
+.month-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:9px;}
+.month-bar .mb-lbl{font-size:11px;font-weight:700;color:var(--sub);}
+.mbtn{padding:5px 13px;font-size:11px;font-weight:700;border-radius:20px;border:1.5px solid var(--border);background:#f5f9ff;color:var(--blue);cursor:pointer;}
+.mbtn.active{background:linear-gradient(90deg,#1a3a6b,#2563a8);color:#fff;border-color:transparent;}
+.month-bar input[type=month]{padding:5px 8px;font-size:11px;border:1.5px solid var(--border);border-radius:6px;background:#f5f9ff;color:var(--blue);}
+.chart-card{background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:11px 13px;margin-bottom:9px;}
+.chart-card h4{font-size:12px;font-weight:800;color:var(--blue);margin:0 0 12px;display:flex;align-items:center;}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;}
+.bar{width:72%;max-width:36px;background:linear-gradient(180deg,#3a7bd5,#1a3a6b);border-radius:5px 5px 0 0;min-height:3px;}
+.bar-val{font-size:10px;font-weight:800;color:var(--blue2);}
+.bar-lbl{font-size:9px;color:var(--sub);white-space:nowrap;}
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;}
+.staff-card{background:#f5f9ff;border:1.5px solid var(--border);border-radius:8px;padding:9px 11px;}
+.staff-name{font-size:12px;font-weight:800;color:var(--blue);margin-bottom:7px;display:flex;align-items:center;}
+.staff-row{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:10px;}
+.staff-row .lbl{width:42px;color:var(--sub);font-weight:700;}
+.staff-track{flex:1;height:11px;background:#e8f0ff;border-radius:6px;overflow:hidden;}
+.staff-fill{height:100%;border-radius:6px;min-width:2px;}
+.staff-fill.recv{background:linear-gradient(90deg,#1a3a6b,#3a7bd5);}
+.staff-fill.del{background:linear-gradient(90deg,#15803d,#22c55e);}
+.staff-num{width:24px;text-align:left;font-weight:800;color:var(--blue);}
+.month-bar select{padding:5px 8px;font-size:11px;border:1.5px solid var(--border);border-radius:6px;background:#f5f9ff;color:var(--blue);font-weight:600;}
+.sales-card{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.sales-left{flex-shrink:0;}
+.sales-lbl{font-size:11px;font-weight:700;color:var(--sub);display:flex;align-items:center;margin-bottom:4px;}
+.sales-val{font-size:22px;font-weight:900;color:#15803d;}
+.spark{display:flex;align-items:flex-end;gap:2px;height:48px;flex:1;justify-content:flex-end;}
+.spark .sbar{flex:1;min-width:2px;max-width:11px;background:linear-gradient(180deg,#22c55e,#15803d);border-radius:2px 2px 0 0;min-height:2px;}
+
+</style>
+</head>
+<body>
+
+<!-- ── SVG ICON SPRITE (Lucide-style, unified) ── -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M11.4 11.6 21 2"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+</svg>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-left">
+      <div class="login-brand-wrap">
+        <span class="login-brand-3">3</span><span class="login-brand-com">com</span>
+      </div>
+      <div class="login-brand-line"></div>
+      <div class="login-brand-sub">Mobile Repair System</div>
+    </div>
+    <div class="login-right">
+      <div class="login-right-title">مرحباً بك</div>
+      <div class="login-right-sub">سجّل دخولك للمتابعة</div>
+      <label>اسم المستخدم</label>
+      <input type="text" id="login-user" placeholder="مثال: Bahaa"/>
+      <label>كلمة المرور</label>
+      <input type="password" id="login-pass" placeholder="كلمة المرور"/>
+      <button class="btn-login" onclick="doLogin()">دخول</button>
+      <div class="login-err" id="login-err">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-brand-text"><span style="color:#e74c3c;font-style:italic;font-size:22px;font-weight:900;">3</span><span style="color:#fff;font-size:16px;font-weight:800;letter-spacing:2px;">com</span></div>
+      <div>
+        <div class="topbar-name" style="font-size:12px;font-weight:700;color:rgba(255,255,255,.85);">نظام إدارة إصلاح الموبايلات</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span class="conn-dot online" id="conn-dot" title="متصل"></span>
+      <span class="user-badge" id="logged-user"></span>
+      <button class="btn-chgpass" onclick="openChgPassModal()"><svg class="ic"><use href="#i-key"/></svg>كلمة المرور</button>
+      <button class="btn-chgpass" id="btn-manage" style="display:none;background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff;" onclick="openManageModal()"><svg class="ic"><use href="#i-user"/></svg>الموظفين</button>
+      <button class="btn-logout" onclick="doLogout()"><svg class="ic"><use href="#i-logout"/></svg>خروج</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('dashboard')"><svg class="ic"><use href="#i-chart"/></svg>الداشبورد</button>
+    <button class="tab-btn" onclick="switchTab('recent')"><svg class="ic"><use href="#i-clipboard"/></svg>آخر الطلبات</button>
+    <button class="tab-btn" onclick="switchTab('add')">إضافة طلب</button>
+    <button class="tab-btn dtab" onclick="switchTab('delivery')"><svg class="ic"><use href="#i-box"/></svg>تسليم</button>
+    <button class="tab-btn" onclick="switchTab('list')">قائمة العملاء</button>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="tab-panel active" id="panel-dashboard">
+      <div class="dash-title"><svg class="ic"><use href="#i-chart"/></svg>لوحة تحليلات مركز الصيانة</div>
+      <div class="month-bar" id="month-bar">
+        <span class="mb-lbl">الفترة:</span>
+        <button class="mbtn active" onclick="setDashMonth('all',this)">الكل</button>
+        <button class="mbtn" onclick="setDashMonth(thisMonth(),this)">هذا الشهر</button>
+        <button class="mbtn" onclick="setDashMonth(lastMonth(),this)">الشهر الماضي</button>
+        <input type="month" id="month-pick" onchange="setDashMonth(this.value,null)"/>
+        <span class="mb-lbl">اليوم:</span>
+        <select id="day-pick" onchange="setDashDay(this.value)"><option value="">كل الأيام</option></select>
+      </div>
+      <div class="stats-row" id="stats-row"></div>
+      <div class="chart-card sales-card">
+        <div class="sales-left">
+          <div class="sales-lbl"><svg class="ic"><use href="#i-money"/></svg>إجمالي المبيعات خلال الفترة</div>
+          <div class="sales-val" id="sales-total">0 ج</div>
+        </div>
+        <div class="spark" id="sales-spark"></div>
+      </div>
+      <div class="cost-range-card">
+        <div style="font-size:11px;font-weight:800;color:#15803d;margin-bottom:6px;"><svg class="ic"><use href="#i-chart"/></svg>إجمالي التكاليف خلال فترة محددة</div>
+        <div class="cost-range-row">
+          <span class="crl">من:</span>
+          <input type="date" class="cost-range-input" id="range-from"/>
+          <span class="crl">إلى:</span>
+          <input type="date" class="cost-range-input" id="range-to"/>
+          <button class="btn-calc" onclick="calcRangeCost()">حساب</button>
+          <div class="cost-range-total" id="range-total" style="display:none;"></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h4><svg class="ic"><use href="#i-chart"/></svg>عدد الطلبات خلال آخر ٦ شهور</h4>
+        <div class="bars" id="month-chart"></div>
+      </div>
+      <div class="chart-card">
+        <h4><svg class="ic"><use href="#i-tool"/></svg>أداء الموظفين (استلام / تسليم)</h4>
+        <div class="staff-grid" id="staff-stats"></div>
+      </div>
+      <div class="chart-card">
+        <h4><svg class="ic"><use href="#i-money"/></svg>مبيعات مهندسي الصيانة خلال الفترة</h4>
+        <div class="staff-grid" id="eng-sales"></div>
+      </div>
+      <!-- إدارة الموظفين انتقلت لزر "الموظفين" بجانب الخروج (للمدير فقط) -->
+    </div>
+
+    <!-- ══ RECENT ORDERS ══ -->
+    <div class="tab-panel" id="panel-recent">
+      <div class="section-title"><svg class="ic"><use href="#i-clipboard"/></svg>آخر الطلبات</div>
+      <div class="table-wrap">
+        <div style="overflow-x:auto;">
+          <table><thead><tr><th>#</th><th>العميل</th><th>الموبايل</th><th>الموديل</th><th>الاستلام</th><th>الحالة</th><th>التكلفة النهائية</th></tr></thead>
+          <tbody id="dash-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ADD FORM ══ -->
+    <div class="tab-panel" id="panel-add">
+      <div class="section-title" id="form-title">إضافة طلب جديد</div>
+      <div class="table-wrap" style="padding:9px;">
+        <div class="form-grid">
+
+          <!-- كود العميل — تلقائي -->
+          <div class="color-box grp-blue form-group" style="background:#eef4ff;border-color:#6699cc;">
+            <div class="form-section-label" style="color:#1a3a6b;"><svg class="ic"><use href="#i-hash"/></svg>كود العميل (تلقائي)</div>
+            <input type="text" id="f-custcode" readonly style="background:#dde8f7;font-weight:800;font-size:15px;color:#1a3a6b;letter-spacing:2px;cursor:default;"/>
+          </div>
+
+          <div class="color-box grp-blue form-group">
+            <div class="form-section-label" style="color:#1a3a6b;"><svg class="ic"><use href="#i-user"/></svg>اسم العميل *</div>
+            <div class="name-ac-wrap">
+              <input type="text" id="f-name" placeholder="اسم العميل" autocomplete="off" oninput="onNameAC(this.value)" onfocus="onNameAC(this.value)"/>
+              <div class="name-ac-list" id="name-ac-list"></div>
+            </div>
+          </div>
+
+          <div class="color-box grp-teal form-group">
+            <div class="form-section-label" style="color:#00695c;"><svg class="ic"><use href="#i-phone"/></svg>رقم التليفون *</div>
+            <input type="text" id="f-phone" placeholder="رقم التليفون" oninput="onPhoneInput(this.value,'add')"/>
+            <div class="phone-hint" id="phone-hint" onclick="fillFromPhone('add')">
+              <strong id="phone-hint-name"></strong>
+              <span>انقر لتعبئة البيانات تلقائياً <svg class="ic"><use href="#i-check"/></svg></span>
+            </div>
+          </div>
+
+          <!-- نوع الجهاز — brand picker -->
+          <div class="color-box grp-purple form-group">
+            <div class="form-section-label" style="color:#6a1b9a;"><svg class="ic"><use href="#i-smartphone"/></svg>نوع الجهاز *</div>
+            <div class="brand-picker-wrap" id="brand-wrap-f">
+              <button type="button" class="brand-picker-btn" onclick="toggleBrand('brand-dd-f','f-model-display')">
+                <span class="bpb-val" id="f-model-display">— اختر الماركة —</span>
+                <span class="bpb-arr">▼</span>
+              </button>
+              <div class="brand-dropdown" id="brand-dd-f">
+                <div class="brand-grid" id="brand-grid-f"></div>
+              </div>
+              <input type="hidden" id="f-model"/>
+            </div>
+          </div>
+
+          <!-- الموديل + كود الجهاز -->
+          <div class="color-box grp-purple form-group">
+            <div class="form-section-label" style="color:#6a1b9a;"><svg class="ic"><use href="#i-tag"/></svg>الموديل *</div>
+            <div class="model-ac-wrap">
+              <input type="text" id="f-variant" class="model-ac-input" placeholder="اختر الماركة أولاً..." disabled oninput="onModelAC('f-variant','mac-f',this.value,'f')" autocomplete="off"/>
+              <div class="model-ac-list" id="mac-f"></div>
+            </div>
+          </div>
+
+          <div class="color-box grp-green form-group">
+            <div class="form-section-label" style="color:#15803d;"><svg class="ic"><use href="#i-money"/></svg>التكلفة (جنيه) *</div>
+            <input type="number" id="f-cost" placeholder="0" min="0"/>
+          </div>
+
+          <div class="color-box grp-amber form-group full">
+            <div class="form-section-label" style="color:#d97706;"><svg class="ic"><use href="#i-alert"/></svg>الشكوى / المشكلة *</div>
+            <textarea id="f-complaint" placeholder="اكتب الشكوى هنا..."></textarea>
+          </div>
+
+          <div class="color-box grp-teal form-group">
+            <div class="form-section-label" style="color:#00695c;"><svg class="ic"><use href="#i-calendar"/></svg>تاريخ الاستلام *</div>
+            <input type="date" id="f-recvdate" onchange="updateDelDateMin()"/>
+          </div>
+
+          <div class="color-box grp-teal form-group">
+            <div class="form-section-label" style="color:#00695c;"><svg class="ic"><use href="#i-calendar"/></svg>تاريخ التسليم المتوقع *</div>
+            <input type="date" id="f-deldate" oninput="enforceDelDate()"/>
+          </div>
+
+          <div class="color-box grp-red form-group full">
+            <div class="form-section-label" style="color:#b03030;"><svg class="ic"><use href="#i-tool"/></svg>موظف الاستلام *</div>
+            <div class="staff-wrap"><select id="f-recvstaff"><option value="">-- اختر --</option></select></div>
+          </div>
+
+          <input type="hidden" id="f-status" value="فحص"/>
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" onclick="saveRecord()"><svg class="ic"><use href="#i-save"/></svg>حفظ</button>
+          <button class="btn-warning" onclick="triggerEdit()"><svg class="ic"><use href="#i-edit"/></svg>تعديل</button>
+          <button class="btn-secondary" onclick="clearForm()"><svg class="ic"><use href="#i-trash"/></svg>مسح</button>
+        </div>
+        <div style="font-size:10px;color:#d97706;margin-top:7px;background:#fffbeb;padding:5px 9px;border-radius:6px;border:1px solid #fcd34d;"><svg class="ic"><use href="#i-alert"/></svg>جميع الحقول إلزامية — لا يمكن الحفظ بدون ملء كل المربعات</div>
+      </div>
+    </div>
+
+    <!-- ══ DELIVERY PANEL ══ -->
+    <div class="tab-panel" id="panel-delivery">
+      <div class="dlv-panel-hdr">
+        <span><svg class="ic"><use href="#i-box"/></svg>تسليم الجهاز للعميل</span>
+        <span style="font-size:10px;color:#5b82b8;font-weight:400;margin-right:auto;">اختر طلباً من القائمة لإتمام التسليم</span>
+      </div>
+      <div class="table-wrap" style="margin-bottom:8px;">
+        <div class="search-bar">
+          <input type="text" id="del-search" placeholder="بحث باسم أو تليفون أو موبايل..." oninput="renderDeliveryTable()"/>
+        </div>
+        <div style="overflow-x:auto;">
+          <table><thead><tr><th>#</th><th>العميل</th><th>الموبايل</th><th>الموديل</th><th>التليفون</th><th>الحالة</th><th>فتح</th></tr></thead>
+          <tbody id="del-pick-tbody"></tbody></table>
+        </div>
+      </div>
+
+      <div id="del-form-wrap" style="display:none;">
+        <div class="section-title" id="del-form-title" style="color:#0369a1;font-size:12px;"><svg class="ic"><use href="#i-clipboard"/></svg>تفاصيل الطلب</div>
+        <div class="table-wrap" style="padding:9px;">
+          <div class="form-grid">
+
+            <div class="color-box grp-blue form-group">
+              <div class="form-section-label" style="color:#1a3a6b;"><svg class="ic"><use href="#i-user"/></svg>اسم العميل *</div>
+              <input type="text" id="d-name" placeholder="اسم العميل"/>
+            </div>
+
+            <div class="color-box grp-teal form-group">
+              <div class="form-section-label" style="color:#00695c;"><svg class="ic"><use href="#i-phone"/></svg>رقم التليفون *</div>
+              <input type="text" id="d-phone" placeholder="رقم التليفون"/>
+            </div>
+
+            <!-- نوع الجهاز delivery -->
+            <div class="color-box grp-purple form-group">
+              <div class="form-section-label" style="color:#6a1b9a;"><svg class="ic"><use href="#i-smartphone"/></svg>نوع الجهاز *</div>
+              <div class="brand-picker-wrap" id="brand-wrap-d">
+                <button type="button" class="brand-picker-btn" onclick="toggleBrand('brand-dd-d','d-model-display')">
+                  <span class="bpb-val" id="d-model-display">— اختر الماركة —</span>
+                  <span class="bpb-arr">▼</span>
+                </button>
+                <div class="brand-dropdown" id="brand-dd-d">
+                  <div class="brand-grid" id="brand-grid-d"></div>
+                </div>
+                <input type="hidden" id="d-model"/>
+              </div>
+            </div>
+
+            <!-- الموديل delivery -->
+            <div class="color-box grp-purple form-group">
+              <div class="form-section-label" style="color:#6a1b9a;"><svg class="ic"><use href="#i-tag"/></svg>الموديل *</div>
+              <div class="model-ac-wrap">
+                <input type="text" id="d-variant" class="model-ac-input" placeholder="اختر الماركة أولاً..." disabled oninput="onModelAC('d-variant','mac-d',this.value,'d')" autocomplete="off"/>
+                <div class="model-ac-list" id="mac-d"></div>
+              </div>
+            </div>
+
+            <div class="color-box grp-green form-group">
+              <div class="form-section-label" style="color:#15803d;"><svg class="ic"><use href="#i-money"/></svg>التكلفة الأصلية</div>
+              <input type="number" id="d-cost" placeholder="0" min="0"/>
+            </div>
+
+            <div class="color-box grp-green form-group">
+              <div class="form-section-label" style="color:#15803d;"><svg class="ic"><use href="#i-card"/></svg>التكلفة النهائية *</div>
+              <input type="number" id="d-finalcost" placeholder="0" min="0" style="border-color:#8fcfa3;background:#f0fdf4;font-weight:800;"/>
+            </div>
+
+            <div class="color-box grp-amber form-group full">
+              <div class="form-section-label" style="color:#d97706;"><svg class="ic"><use href="#i-alert"/></svg>الشكوى</div>
+              <textarea id="d-complaint" placeholder="الشكوى..."></textarea>
+            </div>
+
+            <div class="color-box grp-teal form-group">
+              <div class="form-section-label" style="color:#00695c;"><svg class="ic"><use href="#i-calendar"/></svg>تاريخ الاستلام</div>
+              <input type="date" id="d-recvdate"/>
+            </div>
+
+            <div class="color-box grp-teal form-group">
+              <div class="form-section-label" style="color:#00695c;"><svg class="ic"><use href="#i-calendar"/></svg>تاريخ التسليم الفعلي</div>
+              <input type="date" id="d-deldate"/>
+            </div>
+
+            <div class="color-box grp-red form-group">
+              <div class="form-section-label" style="color:#b03030;"><svg class="ic"><use href="#i-tool"/></svg>موظف الاستلام</div>
+              <div class="staff-wrap"><select id="d-recvstaff"><option value="">-- اختر --</option></select></div>
+            </div>
+
+            <div class="color-box grp-red form-group">
+              <div class="form-section-label" style="color:#b03030;"><svg class="ic"><use href="#i-tool"/></svg>موظف التسليم</div>
+              <div class="staff-wrap"><select id="d-delstaff"><option value="">-- اختر --</option></select></div>
+            </div>
+
+            <div class="color-box grp-purple form-group full">
+              <div class="form-section-label" style="color:#6a1b9a;"><svg class="ic"><use href="#i-tool"/></svg>مهندس الصيانة *</div>
+              <div class="staff-wrap"><select id="d-engineer"><option value="">-- اختر المهندس --</option></select></div>
+            </div>
+
+            <div class="color-box grp-cyan form-group full">
+              <div class="form-section-label" style="color:#0369a1;"><svg class="ic"><use href="#i-search"/></svg>حالة الفحص / ملاحظات الفني</div>
+              <textarea id="d-inspection" placeholder="نتيجة الفحص..." style="border-color:#7dd3fc;background:#f0f9ff;"></textarea>
+            </div>
+
+          </div>
+          <div class="form-actions">
+            <button class="btn-dsave" onclick="saveDeliveryRecord()"><svg class="ic"><use href="#i-save"/></svg>حفظ</button>
+            <button class="btn-dconfirm" onclick="confirmDeliveryFromPanel()"><svg class="ic"><use href="#i-check-circle"/></svg>تسليم — إغلاق</button>
+            <button class="btn-secondary" onclick="cancelDeliveryPanel()"><svg class="ic"><use href="#i-undo"/></svg>إلغاء</button>
+          </div>
+          <div style="font-size:10px;color:#d97706;margin-top:7px;background:#fffbeb;padding:6px 9px;border-radius:6px;border:1px solid #fcd34d;">
+            <svg class="ic"><use href="#i-alert"/></svg>"تسليم" يغلق الطلب ويقفله — لا يمكن التعديل بعدها إلا بكلمة مرور المدير
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ LIST ══ -->
+    <div class="tab-panel" id="panel-list">
+      <div class="table-wrap">
+        <div class="export-bar">
+          <label><svg class="ic"><use href="#i-inbox"/></svg>تصدير Excel:</label>
+          <label>من</label><input type="date" id="exp-from"/>
+          <label>إلى</label><input type="date" id="exp-to"/>
+          <button class="btn-export-xl" onclick="exportExcel()"><svg class="ic"><use href="#i-download"/></svg>تنزيل Excel</button>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="search-input" placeholder="بحث باسم العميل أو الموبايل أو التليفون..." oninput="renderTable()"/>
+          <select class="filter-sel" id="filter-status" onchange="renderTable()">
+            <option value="">الكل</option>
+            <option value="فحص">قيد الفحص</option>
+            <option value="انتظار">بانتظار رد العميل</option>
+            <option value="انتهى">تم الانتهاء</option>
+            <option value="رفض">تم الرفض</option>
+            <option value="تسليم">تم التسليم</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table><thead><tr>
+            <th>#</th><th>العميل</th><th>الموبايل</th><th>الموديل</th><th>التليفون</th>
+            <th>التكلفة</th><th>النهائية</th><th>الشكوى</th>
+            <th>استلام</th><th>تسليم</th><th>موظف استلام</th><th>موظف تسليم</th><th>الحالة</th><th>إجراءات</th>
+          </tr></thead><tbody id="main-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal إدارة المستخدمين -->
+<div class="modal-overlay" id="manage-modal">
+  <div class="modal-box">
+    <div class="modal-title"><svg class="ic"><use href="#i-user"/></svg>إدارة الموظفين</div>
+    <div class="mf"><label>اسم الموظف</label><input type="text" id="mu-user" placeholder="مثال: أحمد"/></div>
+    <div class="mf"><label>كلمة المرور</label><input type="text" id="mu-pass" placeholder="كلمة مرور الدخول"/></div>
+    <div class="m-err" id="mu-err"></div>
+    <div style="font-size:10px;color:#5b82b8;margin:2px 0 6px;line-height:1.5;">• لإضافة موظف: اكتب اسمه وكلمة مروره واضغط حفظ — هيظهر في القوايم ويقدر يسجّل دخول.<br/>• لتغيير كلمة مرور موظف: اكتب نفس اسمه وكلمة مرور جديدة واضغط حفظ.</div>
+    <div class="m-actions">
+      <button class="btn-primary" style="flex:1;" onclick="addUser()"><svg class="ic"><use href="#i-check"/></svg>إضافة / تحديث</button>
+      <button class="btn-secondary" onclick="closeManageModal()">إغلاق</button>
+    </div>
+    <table class="utbl">
+      <thead><tr><th>الموظف</th><th>كلمة المرور</th><th>حذف</th></tr></thead>
+      <tbody id="users-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal تأكيد التسليم (من قائمة) -->
+<div class="modal-overlay" id="delivery-modal">
+  <div class="dlv-box">
+    <div class="dlv-title"><svg class="ic"><use href="#i-box"/></svg>تأكيد التسليم</div>
+    <div class="dlv-info" id="delivery-info"></div>
+    <div class="dlv-cost">
+      <label><svg class="ic"><use href="#i-money"/></svg>التكلفة النهائية عند التسليم (جنيه)</label>
+      <input type="number" id="delivery-final-cost-input" placeholder="0" min="0"/>
+    </div>
+    <div style="font-size:11px;color:#d97706;background:#fffbeb;padding:7px 10px;border-radius:7px;margin-bottom:10px;text-align:center;border:1px solid #fcd34d;">
+      <svg class="ic"><use href="#i-alert"/></svg>بعد "تسليم" لن يمكن التعديل إلا بكلمة مرور المدير
+    </div>
+    <button class="btn-cdlv" onclick="confirmDelivery()"><svg class="ic"><use href="#i-check-circle"/></svg>تسليم — إغلاق العملية</button>
+    <button class="btn-secondary" style="width:100%;margin-top:7px;" onclick="closeDeliveryModal()">إلغاء</button>
+  </div>
+</div>
+
+<!-- Modal فك القفل -->
+<div class="modal-overlay" id="unlock-modal">
+  <div class="ulk-box">
+    <div class="ulk-title"><svg class="ic"><use href="#i-unlock"/></svg>فتح القفل للتعديل</div>
+    <div class="ulk-warn">هذا الطلب مُسلَّم ومقفول — يلزم كلمة مرور المدير</div>
+    <div class="mf"><label>كلمة مرور المدير</label><input type="password" id="unlock-pass" placeholder="كلمة المرور"/></div>
+    <div class="m-err" id="unlock-err"></div>
+    <div class="m-actions">
+      <button class="btn-primary" style="flex:1;" onclick="tryUnlock()">فتح ✓</button>
+      <button class="btn-secondary" onclick="closeUnlockModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal تغيير كلمة المرور -->
+<div class="modal-overlay" id="chgpass-modal">
+  <div class="chgpass-box">
+    <div class="chgpass-title"><svg class="ic"><use href="#i-key"/></svg>تغيير كلمة المرور</div>
+    <div class="mf"><label>كلمة المرور الحالية</label><input type="password" id="cp-old" placeholder="كلمة المرور الحالية"/></div>
+    <div class="mf"><label>كلمة المرور الجديدة</label><input type="password" id="cp-new" placeholder="كلمة المرور الجديدة"/></div>
+    <div class="mf"><label>تأكيد كلمة المرور الجديدة</label><input type="password" id="cp-confirm" placeholder="تأكيد كلمة المرور"/></div>
+    <div class="m-err" id="cp-err"></div>
+    <div class="m-actions" style="margin-top:10px;">
+      <button class="btn-primary" style="flex:1;background:linear-gradient(90deg,#d97706,#f59e0b);" onclick="doChangePassword()"><svg class="ic"><use href="#i-check"/></svg>حفظ</button>
+      <button class="btn-secondary" onclick="closeChgPassModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal عرض التفاصيل (للجميع - بدون تعديل) -->
+<div class="modal-overlay" id="view-modal">
+  <div class="modal-box">
+    <div class="modal-title"><svg class="ic"><use href="#i-search"/></svg>تفاصيل الطلب (عرض فقط)</div>
+    <div id="view-body" style="font-size:12px;color:var(--blue);"></div>
+    <div class="m-actions" style="margin-top:12px;">
+      <button class="btn-secondary" style="flex:1;" onclick="closeViewModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+// SUPABASE SETUP
+// ══════════════════════════════════════
+const SUPA_URL = 'https://ytoqsfqtfibnguubqwjf.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0b3FzZnF0Zmlibmd1dWJxd2pmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI0MTk0ODQsImV4cCI6MjA5Nzk5NTQ4NH0.b7gTwzAGQP1XsItjeK_uA56vqAhRY38lUuOGS1moOpU';
+const _sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+// ══ قراءة كل البيانات ══
+async function loadAllData() {
+  try {
+    const [recRes, usersRes, modelsRes, staffRes] = await Promise.all([
+      _sb.from('records').select('*').order('id', {ascending: true}),
+      _sb.from('config').select('value').eq('key','users').maybeSingle(),
+      _sb.from('config').select('value').eq('key','customModels').maybeSingle(),
+      _sb.from('config').select('value').eq('key','staff').maybeSingle()
+    ]);
+    records = recRes.data || [];
+    window.records = records;
+    if(records.length) nextId = Math.max(...records.map(r=>r.id)) + 1;
+    if(usersRes.data?.value) USERS = usersRes.data.value;
+    if(staffRes.data?.value && Array.isArray(staffRes.data.value) && staffRes.data.value.length) STAFF = staffRes.data.value;
+    if(modelsRes.data?.value) window.__customModels = modelsRes.data.value;
+    window.__sbReady = true;
+    console.log('✅ Loaded', records.length, 'records');
+    return true;
+  } catch(e) {
+    console.error('❌ Load error:', e.message);
+    return false;
+  }
+}
+
+// ══ حفظ record ══
+async function saveRecordsToStore(rec) {
+  const {error} = await _sb.from('records').upsert(rec, {onConflict:'id'});
+  if(error) { console.error('Save error:', error); throw error; }
+}
+
+// ══ حذف record ══
+async function deleteRecordFromStore(id) {
+  const {error} = await _sb.from('records').delete().eq('id', id);
+  if(error) { console.error('Delete error:', error); throw error; }
+}
+
+// ══ حفظ المستخدمين ══
+async function saveUsersToStore() {
+  await _sb.from('config').upsert({key:'users', value:USERS}, {onConflict:'key'});
+}
+
+// ══ حفظ موديل جديد ══
+async function saveCustomModelToStore(brand, model) {
+  const cm = window.__customModels || {};
+  if(!cm[brand]) cm[brand] = [];
+  if(!cm[brand].includes(model)) cm[brand].push(model);
+  window.__customModels = cm;
+  await _sb.from('config').upsert({key:'customModels', value:cm}, {onConflict:'key'});
+}
+
+function saveCustomModel(brand, model) {
+  if(!brand || !model) return;
+  saveCustomModelToStore(brand, model).catch(e => console.error('model save:', e));
+}
+
+// ══ real-time sync (مشاركة لحظية بين كل المستخدمين) ══
+function setSyncDot(state){
+  const dot=document.getElementById('conn-dot');if(!dot)return;
+  if(state==='online'){dot.className='conn-dot online';dot.title='متصل — المزامنة اللحظية تعمل بين كل المستخدمين';}
+  else if(state==='syncing'){dot.className='conn-dot syncing';dot.title='جاري المزامنة...';}
+  else{dot.className='conn-dot offline';dot.title='انقطع الاتصال بالمزامنة — أعد تحميل الصفحة';}
+}
+function refreshUI(){
+  const appEl = document.getElementById('app-screen');
+  if(window.currentUser && appEl && appEl.style.display !== 'none') {
+    if(typeof renderDashboard === 'function') renderDashboard();
+    if(typeof renderTable === 'function') renderTable();
+    if(typeof renderDeliveryTable === 'function') renderDeliveryTable();
+  }
+}
+function startRealtimeSync() {
+  try {
+    _sb.channel('db-changes')
+      // أي تغيير في السجلات → حمّل وحدّث الشاشة عند الجميع
+      .on('postgres_changes', {event:'*', schema:'public', table:'records'}, async () => {
+        setSyncDot('syncing'); await loadAllData(); refreshUI(); setSyncDot('online');
+      })
+      // أي تغيير في المستخدمين / الموديلات المخصصة → حدّثها للجميع
+      .on('postgres_changes', {event:'*', schema:'public', table:'config'}, async () => {
+        await loadAllData();
+        if(typeof renderUsersTable === 'function' && window.currentUser===MANAGER_USER) renderUsersTable();
+        if(typeof buildStaffSelects === 'function') buildStaffSelects();
+      })
+      .subscribe((status) => {
+        if(status==='SUBSCRIBED') setSyncDot('online');
+        else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED') setSyncDot('offline');
+      });
+  } catch(e) { console.log('Realtime sync skipped:', e.message); setSyncDot('offline'); }
+}
+
+// ═══════════════ BRAND / MODEL DATABASE ═══════════════
+const BRAND_MODELS={
+  'Apple':['iPhone 16 Pro Max','iPhone 16 Pro','iPhone 16 Plus','iPhone 16','iPhone 15 Pro Max','iPhone 15 Pro','iPhone 15 Plus','iPhone 15','iPhone 14 Pro Max','iPhone 14 Pro','iPhone 14 Plus','iPhone 14','iPhone 13 Pro Max','iPhone 13 Pro','iPhone 13 mini','iPhone 13','iPhone 12 Pro Max','iPhone 12 Pro','iPhone 12 mini','iPhone 12','iPhone 11 Pro Max','iPhone 11 Pro','iPhone 11','iPhone XS Max','iPhone XS','iPhone XR','iPhone X','iPhone SE (2022)','iPhone SE (2020)','iPhone 8 Plus','iPhone 8','iPhone 7 Plus','iPhone 7'],
+  'Samsung':['Galaxy S25 Ultra','Galaxy S25+','Galaxy S25','Galaxy S24 Ultra','Galaxy S24+','Galaxy S24 FE','Galaxy S24','Galaxy S23 Ultra','Galaxy S23+','Galaxy S23 FE','Galaxy S23','Galaxy S22 Ultra','Galaxy S22+','Galaxy S22','Galaxy S21 Ultra','Galaxy S21+','Galaxy S21 FE','Galaxy S21','Galaxy A56','Galaxy A55','Galaxy A54','Galaxy A53','Galaxy A52s','Galaxy A52','Galaxy A36','Galaxy A35','Galaxy A34','Galaxy A33','Galaxy A26','Galaxy A25','Galaxy A24','Galaxy A23','Galaxy A16','Galaxy A15 5G','Galaxy A15','Galaxy A14','Galaxy A06','Galaxy A05s','Galaxy A05','Galaxy Note 20 Ultra','Galaxy Note 20','Galaxy Note 10+','Galaxy Note 10','Galaxy Z Fold 6','Galaxy Z Fold 5','Galaxy Z Fold 4','Galaxy Z Fold 3','Galaxy Z Flip 6','Galaxy Z Flip 5','Galaxy Z Flip 4','Galaxy Z Flip 3','Galaxy M54','Galaxy M34','Galaxy M14','Galaxy F54','Galaxy F34','Galaxy Tab S9 Ultra','Galaxy Tab S9+','Galaxy Tab S9'],
+  'OPPO':['Find X8 Pro','Find X8','Find X7 Ultra','Find X7 Pro','Find X7','Find X6 Pro','Find X6','Find X5 Pro','Find X5','Reno 12 Pro','Reno 12','Reno 11 Pro','Reno 11','Reno 10 Pro+','Reno 10 Pro','Reno 10','Reno 8 Pro','Reno 8','Reno 7 Pro','Reno 7','Reno 6 Pro','Reno 6','Reno 5 Pro','Reno 5','A3 Pro','A3','A2 Pro','A2','A98','A78','A77s','A77','A76','A58','A57s','A57','A56','A55','A38','A18','A17','A16s','A16','F25 Pro','F23','F21 Pro','F19 Pro+','F19 Pro'],
+  'Huawei':['Pura 70 Ultra','Pura 70 Pro+','Pura 70 Pro','Pura 70','P60 Pro','P60','P50 Pro','P50','P40 Pro+','P40 Pro','P40','Mate 60 Pro+','Mate 60 Pro','Mate 60','Mate 50 Pro','Mate 50','Nova 12 Ultra','Nova 12 Pro','Nova 12','Nova 11 Pro','Nova 11','Nova 10 Pro','Nova 10','Nova 9 Pro','Nova 9','Y9s','Y8s','Y7a','Y6p'],
+  'Xiaomi':['14 Ultra','14 Pro','14','13 Ultra','13 Pro','13','12 Pro','12','11 Ultra','11 Pro','11','Redmi Note 13 Pro+','Redmi Note 13 Pro','Redmi Note 13','Redmi Note 12 Pro+','Redmi Note 12 Pro','Redmi Note 12','Redmi Note 11 Pro+','Redmi Note 11 Pro','Redmi Note 11','Redmi 13C','Redmi 12C','Redmi 12','Redmi 10C','Redmi 10','POCO X6 Pro','POCO X6','POCO X5 Pro','POCO X5','POCO F5 Pro','POCO F5','POCO F4 GT','POCO F4','POCO M6 Pro','POCO M6','POCO M5s','POCO M5','POCO C65','POCO C55','POCO C40'],
+  'Vivo':['X100 Ultra','X100 Pro+','X100 Pro','X100','X90 Pro+','X90 Pro','X90','X80 Pro','X80','V30 Pro','V30','V29 Pro','V29','V27 Pro','V27','V25 Pro','V25','V23 Pro','V23','Y200 Pro','Y200','Y100 Pro','Y100','Y78+','Y78','Y36','Y27s','Y27','Y22s','Y22','Y16','Y02s','iQOO 12 Pro','iQOO 12','iQOO 11 Pro','iQOO 11'],
+  'Realme':['GT 6 Pro','GT 6','GT 5 Pro','GT 5','GT2 Pro','GT2','12 Pro+','12 Pro','12+','12','11 Pro+','11 Pro','11','10 Pro+','10 Pro','10','9 Pro+','9 Pro','9','8 Pro','8','C67','C65','C55','C53','C51','C35','C33','Narzo 70 Pro','Narzo 70','Narzo 60 Pro','Narzo 60'],
+  'OnePlus':['12 Pro','12','11 Pro','11','10 Pro','10T','9 Pro','9','Nord 4','Nord 3','Nord CE 4 Lite','Nord CE 4','Nord CE 3 Lite','Nord CE 3','Nord CE 2','Nord N30','Nord N20','Nord N10','Open'],
+  'Google':['Pixel 9 Pro XL','Pixel 9 Pro Fold','Pixel 9 Pro','Pixel 9','Pixel 8 Pro','Pixel 8a','Pixel 8','Pixel 7 Pro','Pixel 7a','Pixel 7','Pixel 6 Pro','Pixel 6a','Pixel 6'],
+  'Sony':['Xperia 1 VI','Xperia 5 VI','Xperia 10 VI','Xperia 1 V','Xperia 5 V','Xperia 10 V','Xperia 1 IV','Xperia 5 IV','Xperia 10 IV'],
+  'Motorola':['Edge 50 Ultra','Edge 50 Pro','Edge 50 Fusion','Edge 50','Edge 40 Pro','Edge 40 Neo','Edge 40','Moto G85','Moto G84','Moto G54','Moto G34','Moto G24 Power','Moto G24','Moto G14','Razr 50 Ultra','Razr 50','Razr 40 Ultra','Razr 40'],
+  'Nokia':['G42 5G','G22','G21','G20','C32','C22','C12','XR21','X30 5G','X20','X10'],
+  'Tecno':['Camon 30 Pro','Camon 30','Camon 20 Pro','Camon 20','Spark 20 Pro+','Spark 20 Pro','Spark 20','Spark 10 Pro','Spark 10','Pova 6 Pro','Pova 6','Pova 5 Pro','Pova 5','Phantom X2 Pro','Phantom X2','Phantom V Fold'],
+  'Infinix':['Zero 40 5G','Zero 40','Zero 30 5G','Zero 30','Note 40 Pro','Note 40','Note 30 Pro','Note 30','Hot 40 Pro','Hot 40i','Hot 40','Hot 30i','Hot 30','Smart 8 Plus','Smart 8','Smart 7'],
+  'Honor':['Magic6 Pro','Magic6','Magic5 Pro','Magic5','90 Pro','90','80 Pro','80','X9b','X9a','X8b','X8a','X7b','X7a'],
+  'Asus':['ROG Phone 8 Pro','ROG Phone 8','ROG Phone 7 Ultimate','ROG Phone 7','Zenfone 11 Ultra','Zenfone 10','Zenfone 9'],
+  'Nothing':['Phone (2a) Plus','Phone (2a)','Phone (2)','Phone (1)'],
+  'ZTE':['Nubia Z60 Ultra','Nubia Z50 Ultra','Axon 50 Ultra','Axon 40 Ultra','Blade V50 Design','Blade V40 Pro','Blade A73'],
+  'itel':['P40','P38','S23+','S23','A70','A58'],
+  'Tecno Phantom':['Phantom X2 Pro','Phantom X2'],
+};
+
+const BRANDS=Object.keys(BRAND_MODELS);
+
+// State for brand selection per context
+let brandCtx={f:null, d:null};
+
+function buildBrandGrid(gridId,ctx){
+  const grid=document.getElementById(gridId);
+  grid.innerHTML=BRANDS.map(b=>`<div class="brand-item" onclick="selectBrand('${b}','${ctx}')">${b}</div>`).join('');
+}
+function toggleBrand(ddId,dispId){
+  const dd=document.getElementById(ddId);
+  const wasOpen=dd.classList.contains('open');
+  // close all
+  document.querySelectorAll('.brand-dropdown').forEach(d=>d.classList.remove('open'));
+  if(!wasOpen)dd.classList.add('open');
+}
+function selectBrand(brand,ctx){
+  brandCtx[ctx]=brand;
+  document.getElementById(ctx+'-model-display').textContent=brand;
+  document.getElementById(ctx+'-model').value=brand;
+  document.querySelectorAll('.brand-dropdown').forEach(d=>d.classList.remove('open'));
+  const inp=document.getElementById(ctx==='f'?'f-variant':'d-variant');
+  inp.disabled=false;
+  inp.placeholder='اكتب حرفاً للبحث في '+brand+'...';
+  inp.value='';
+  document.getElementById(ctx==='f'?'mac-f':'mac-d').classList.remove('open');
+}
+function onModelAC(inputId,listId,val,ctx){
+  const list=document.getElementById(listId);
+  const brand=brandCtx[ctx];
+  if(!brand){list.classList.remove('open');return;}
+  let models=BRAND_MODELS[brand]?[...BRAND_MODELS[brand]]:[];
+  const cm=window.__customModels||{};
+  if(cm[brand])cm[brand].forEach(m=>{if(!models.includes(m))models.push(m);});
+  if(!val){list.classList.remove('open');list.innerHTML='';return;}
+  const matches=models.filter(m=>m.toLowerCase().includes(val.toLowerCase())).slice(0,15);
+  if(!matches.length){list.innerHTML='<div class="model-ac-item" style="color:#b0bec5;">لا توجد نتائج — سيتم حفظ ما تكتبه</div>';list.classList.add('open');return;}
+  list.innerHTML=matches.map(m=>`<div class="model-ac-item" onclick="pickModel('${inputId}','${listId}','${m.replace(/'/g,"\\'")}','${ctx}')">${m}</div>`).join('');
+  list.classList.add('open');
+}
+function pickModel(inputId,listId,name,ctx){
+  document.getElementById(inputId).value=name;
+  document.getElementById(listId).classList.remove('open');
+  document.getElementById(listId).innerHTML='';
+}
+
+// close brand/model dropdowns on outside click
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.brand-picker-wrap'))document.querySelectorAll('.brand-dropdown').forEach(d=>d.classList.remove('open'));
+  if(!e.target.closest('.model-ac-wrap'))document.querySelectorAll('.model-ac-list').forEach(d=>d.classList.remove('open'));
+  if(!e.target.closest('.name-ac-wrap'))document.getElementById('name-ac-list').classList.remove('open');
+  if(!e.target.closest('.modal-box')&&!e.target.closest('.btn-link')&&!e.target.closest('.dlv-box')&&!e.target.closest('.ulk-box')&&!e.target.closest('.chgpass-box')&&!e.target.closest('.btn-chgpass'))
+    document.getElementById('manage-modal').classList.remove('open');
+});
+
+// ═══════════════ USERS ═══════════════
+let USERS={'Bahaa':'01060123467','Ibrahim':'1234','Zizo':'1234','Hamza':'1234','Amro':'1234','Mohamed':'1234','Seif':'1234'};
+const MANAGER_USER='Bahaa';
+let STAFF=['بهاء','ابراهيم','زيزو','حمزة','عمرو','محمد عامر','سيف'];
+
+// doLogin — see below
+// keydown handled below
+
+// showApp — see below
+
+// doLogout — see below
+function openManageModal(){renderUsersTable();document.getElementById('manage-modal').classList.add('open');}
+function closeManageModal(){document.getElementById('manage-modal').classList.remove('open');document.getElementById('mu-user').value='';document.getElementById('mu-pass').value='';document.getElementById('mu-err').style.display='none';}
+// إضافة / تحديث موظف (له دخول + يظهر في القوايم)
+function addUser(){
+  if(currentUser!==MANAGER_USER){showToast('هذه الصلاحية للمدير فقط');return;}
+  const u=document.getElementById('mu-user').value.trim();const p=document.getElementById('mu-pass').value.trim();const err=document.getElementById('mu-err');
+  if(!u||!p){err.textContent='يرجى ملء اسم الموظف وكلمة المرور';err.style.display='block';return;}
+  if(/['"\\<>]/.test(u)){err.textContent='الاسم يحتوي على رموز غير مسموحة';err.style.display='block';return;}
+  const isEdit=(USERS[u]!==undefined)||STAFF.includes(u);
+  USERS[u]=p;
+  if(!STAFF.includes(u))STAFF.push(u);
+  err.style.display='none';
+  document.getElementById('mu-user').value='';document.getElementById('mu-pass').value='';
+  saveUsersToStore().catch(e=>console.error(e));
+  saveStaffToStore().catch(e=>console.error(e));
+  buildStaffSelects();
+  renderUsersTable();
+  showToast(isEdit?'تم تحديث بيانات '+u:'تم إضافة الموظف '+u+' ✓');
+}
+function deleteUser(u){
+  if(currentUser!==MANAGER_USER){showToast('هذه الصلاحية للمدير فقط');return;}
+  if(u===currentUser){showToast('لا يمكن حذف المستخدم الحالي!');return;}
+  if(u===MANAGER_USER){showToast('لا يمكن حذف المدير');return;}
+  if(confirm('حذف الموظف '+u+'؟')){
+    delete USERS[u];
+    STAFF=STAFF.filter(s=>s!==u);
+    saveUsersToStore().catch(e=>console.error(e));
+    saveStaffToStore().catch(e=>console.error(e));
+    buildStaffSelects();renderUsersTable();showToast('تم حذف '+u);
+  }
+}
+function renderUsersTable(){
+  const tb=document.getElementById('users-tbody'); if(!tb)return;
+  const names=[...new Set([...STAFF, ...Object.keys(USERS)])];
+  tb.innerHTML=names.length
+    ?names.map(u=>`<tr><td style="font-weight:700;">${u}</td><td>${USERS[u]?USERS[u]:'<span style="color:#b0bec5;">— بدون دخول —</span>'}</td><td><button class="btn-du" onclick="deleteUser('${u.replace(/'/g,"\\'")}')">حذف</button></td></tr>`).join('')
+    :'<tr><td colspan="3" style="text-align:center;color:#b0bec5;padding:8px;">لا يوجد موظفون</td></tr>';
+}
+
+// ═══════════════ STAFF ═══════════════
+function buildStaffSelects(){
+  ['f-recvstaff','d-recvstaff','d-delstaff','d-engineer'].forEach(id=>{
+    const sel=document.getElementById(id);if(!sel)return;const cur=sel.value;
+    sel.innerHTML='<option value="">-- اختر --</option>'+STAFF.map(s=>`<option value="${s}">${s}</option>`).join('');
+    if(cur)sel.value=cur;
+  });
+}
+
+// ═══════════════ NAME AUTOCOMPLETE ═══════════════
+function onNameAC(val){
+  const list=document.getElementById('name-ac-list');
+  if(!val||val.length<1){list.classList.remove('open');return;}
+  const seen=new Map();
+  records.forEach(r=>{
+    if(r.name.includes(val)&&!seen.has(r.name))seen.set(r.name,{phone:r.phone,model:(r.model||'')+(r.variant?' '+r.variant:'')});
+  });
+  if(!seen.size){list.classList.remove('open');return;}
+  list.innerHTML=[...seen.entries()].slice(0,7).map(([n,d])=>
+    `<div class="name-ac-item" onclick="pickAcName('${n.replace(/'/g,"\\'")}','${d.phone}')">
+      <span>${n}</span><span class="name-ac-sub">${d.phone} | ${d.model}</span>
+    </div>`).join('');
+  list.classList.add('open');
+}
+function pickAcName(name,phone){
+  document.getElementById('f-name').value=name;
+  document.getElementById('name-ac-list').classList.remove('open');
+  // trigger phone hint
+  document.getElementById('f-phone').value=phone;
+  onPhoneInput(phone,'add');
+}
+
+// ═══════════════ EXPORT EXCEL ═══════════════
+function exportExcel(){
+  const from=document.getElementById('exp-from').value;
+  const to=document.getElementById('exp-to').value;
+  let data=records;
+  if(from)data=data.filter(r=>r.recvdate>=from);
+  if(to)data=data.filter(r=>r.recvdate<=to);
+  if(!data.length){showToast('⚠️ لا توجد بيانات في هذا النطاق الزمني');return;}
+  const headers=['كود العميل','#','اسم العميل','الماركة','الموديل','رقم التليفون','التكلفة','التكلفة النهائية','الشكوى','تاريخ الاستلام','تاريخ التسليم المتوقع','تاريخ التسليم الفعلي','موظف الاستلام','موظف التسليم','مهندس الصيانة','ملاحظات الفني','الحالة'];
+  const rows=data.map(r=>[
+    r.custCode||fmtCustCode(r.id),r.id,r.name,r.model||'',r.variant||'',r.phone,
+    r.cost||'0',r.finalCost||'',
+    '"'+(r.complaint||'').replace(/"/g,'""')+'"',
+    r.recvdate,r.deldate||'',r.deliveredAt||'',
+    r.recvstaff,r.delstaff||'',r.engineer||'',
+    '"'+(r.inspection||'').replace(/"/g,'""')+'"',
+    sL(r.status)
+  ]);
+  const csv='﻿'+[headers,...rows].map(row=>row.join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;
+  const label=from&&to?`${from}_${to}`:new Date().toISOString().slice(0,10);
+  a.download=`3com_عملاء_${label}.csv`;
+  a.click();URL.revokeObjectURL(url);
+  showToast(`✅ تم تصدير ${data.length} سجل`);
+}
+
+// ═══════════════ RECORDS ═══════════════
+let records=[];
+let editId=null,nextId=1,pendingDeliveryId=null,pendingUnlockId=null,deliveryEditId=null,isSaving=false;
+// currentUser defined below
+
+// ── Loading overlay ──
+function showLoading(msg='جاري التحميل...'){
+  let el=document.getElementById('fb-loading');
+  if(!el){el=document.createElement('div');el.id='fb-loading';
+    el.style.cssText='position:fixed;inset:0;background:rgba(10,30,61,.85);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;';
+    el.innerHTML=`<div style="width:48px;height:48px;border:4px solid rgba(255,255,255,.2);border-top-color:#e74c3c;border-radius:50%;animation:spin .8s linear infinite;"></div><div style="color:#fff;font-size:15px;font-weight:600;">${msg}</div>`;
+    document.body.appendChild(el);
+    if(!document.getElementById('spin-style')){const s=document.createElement('style');s.id='spin-style';s.textContent='@keyframes spin{to{transform:rotate(360deg)}}';document.head.appendChild(s);}
+  } else { el.querySelector('div+div').textContent=msg; el.style.display='flex'; }
+}
+function hideLoading(){const el=document.getElementById('fb-loading');if(el)el.style.display='none';}
+
+// ── Supabase save record (يتحمّل أي عمود ناقص في الجدول) ──
+async function saveRecordsToStore(rec){
+  let clean = JSON.parse(JSON.stringify(rec));
+  for(let attempt=0; attempt<8; attempt++){
+    const {error} = await _sb.from('records').upsert(clean, {onConflict:'id'});
+    if(!error){ console.log('✅ Record saved:', clean.id); return; }
+    // لو العمود مش موجود في قاعدة البيانات، شيله وأعد المحاولة
+    const m = /Could not find the '(.+?)' column/.exec(error.message||'');
+    if(m && Object.prototype.hasOwnProperty.call(clean, m[1])){
+      console.warn('عمود غير موجود في الجدول، سيتم تجاهله:', m[1]);
+      delete clean[m[1]];
+      continue;
+    }
+    console.error('Save error:', error.message); throw error;
+  }
+  throw new Error('تعذّر الحفظ بعد عدة محاولات');
+}
+// ── Supabase delete record ──
+async function deleteRecordFromStore(id){
+  const {error} = await _sb.from('records').delete().eq('id', id);
+  if(error){ console.error('Delete error:', error.message); throw error; }
+}
+// ── Supabase save users ──
+async function saveUsersToStore(){
+  const {error} = await _sb.from('config').upsert({key:'users', value:USERS},{onConflict:'key'});
+  if(error) console.error('Users save error:', error.message);
+}
+async function saveStaffToStore(){
+  const {error} = await _sb.from('config').upsert({key:'staff', value:STAFF},{onConflict:'key'});
+  if(error) console.error('Staff save error:', error.message);
+}
+// ── Supabase save custom model ──
+async function saveCustomModelToStore(brand,model){
+  const cm = window.__customModels || {};
+  if(!cm[brand]) cm[brand] = [];
+  if(!cm[brand].includes(model)){ cm[brand].push(model); window.__customModels = cm; }
+  const {error} = await _sb.from('config').upsert({key:'customModels', value:cm},{onConflict:'key'});
+  if(error) console.error('Model save error:', error.message);
+}
+
+function saveCustomModel(brand,model){
+  if(!brand||!model)return;
+  const cm=window.__customModels||{};
+  if(!cm[brand])cm[brand]=[];
+  if(!cm[brand].includes(model)){cm[brand].push(model);window.__customModels=cm;}
+  saveCustomModelToStore(brand,model).catch(e=>console.error('model:',e));
+}
+
+// ═══════════════ CUSTOMER CODE & DEVICE CODE ═══════════════
+// كود العميل: 3C-XXXXXX (رقم تسلسلي 6 أرقام)
+function genCustCode(){
+  const usedCodes=new Set(records.map(r=>r.custCode).filter(Boolean));
+  let n=records.length+1;
+  let code;
+  do{code='3C-'+String(n).padStart(6,'0');n++;}while(usedCodes.has(code));
+  return code;
+}
+
+// كود العميل مشتق من رقم الطلب (فريد ولا يتكرر أبداً)
+function fmtCustCode(id){return '3C-'+String(id).padStart(6,'0');}
+// توليد كود العميل عند فتح فورم جديد
+function assignNewCustCode(){
+  if(editId!==null)return;
+  document.getElementById('f-custcode').value=fmtCustCode(nextId);
+}
+function onPhoneInput(val,ctx){
+  const hint=document.getElementById('phone-hint');
+  if(!hint)return;
+  if(!val||val.length<5){hint.style.display='none';return;}
+  const found=records.find(r=>r.phone===val.trim()&&r.status!=='تسليم');
+  if(found){document.getElementById('phone-hint-name').textContent=found.name+' — '+found.model+' '+found.variant;hint.style.display='block';hint.dataset.recId=found.id;}
+  else hint.style.display='none';
+}
+function fillFromPhone(ctx){
+  const hint=document.getElementById('phone-hint');
+  const rec=records.find(r=>r.id===parseInt(hint.dataset.recId));if(!rec)return;
+  editId=null;
+  document.getElementById('f-name').value=rec.name;
+  // set brand
+  if(rec.model){
+    brandCtx.f=rec.model;
+    document.getElementById('f-model-display').textContent=rec.model;
+    document.getElementById('f-model').value=rec.model;
+    // highlight selected brand
+    document.querySelectorAll('#brand-grid-f .brand-item').forEach(el=>{el.classList.toggle('selected',el.textContent===rec.model);});
+    const inp=document.getElementById('f-variant');inp.disabled=false;inp.placeholder='اكتب للبحث في '+rec.model+'...';
+  }
+  document.getElementById('f-variant').value=rec.variant||'';
+  document.getElementById('f-cost').value=rec.cost||'';
+  document.getElementById('f-complaint').value=rec.complaint||'';
+  document.getElementById('f-recvstaff').value=rec.recvstaff||'';
+  document.getElementById('f-recvdate').value=new Date().toISOString().slice(0,10);
+  document.getElementById('f-deldate').value='';
+  hint.style.display='none';
+  showToast('تم تعبئة البيانات — عدّلها حسب الحاجة ✓');
+}
+
+// ═══════════════ SAVE / EDIT / DELETE ═══════════════
+function saveRecord(){
+  if(isSaving)return;
+  const name=document.getElementById('f-name').value.trim();
+  const phone=document.getElementById('f-phone').value.trim();
+  const model=document.getElementById('f-model').value.trim();
+  const variant=document.getElementById('f-variant').value.trim();
+  const cost=document.getElementById('f-cost').value.trim();
+  const complaint=document.getElementById('f-complaint').value.trim();
+  const recvdate=document.getElementById('f-recvdate').value;
+  const deldate=document.getElementById('f-deldate').value;
+  const recvstaff=document.getElementById('f-recvstaff').value;
+  const missing=[];
+  if(!name)missing.push('اسم العميل');
+  if(!phone)missing.push('رقم التليفون');
+  if(!model)missing.push('نوع الجهاز (الماركة)');
+  if(!variant)missing.push('الموديل');
+  if(!cost)missing.push('تكلفة الإصلاح');
+  if(!complaint)missing.push('الشكوى');
+  if(!recvdate)missing.push('تاريخ الاستلام');
+  if(!deldate)missing.push('تاريخ التسليم المتوقع');
+  if(!recvstaff)missing.push('موظف الاستلام');
+  if(missing.length){showToast('⚠️ يرجى ملء: '+missing.join(' | '));return;}
+  saveCustomModel(model,variant);
+  const _cid=editId!==null?editId:nextId;
+  const custCode=editId!==null?((records.find(r=>r.id===editId)||{}).custCode||fmtCustCode(_cid)):fmtCustCode(_cid);
+  const rec={
+    id:editId!==null?editId:nextId++,
+    custCode,
+    name,phone,model,variant,
+    cost:cost||'0',finalCost:'',
+    complaint,recvdate,deldate:deldate,
+    recvstaff,delstaff:'',
+    status:'فحص',locked:false,inspection:''
+  };
+  let editId_was=editId;
+  if(editId!==null){
+    const idx=records.findIndex(r=>r.id===editId);const old=records[idx];
+    rec.finalCost=old.finalCost||'';rec.locked=old.locked||false;rec.inspection=old.inspection||'';rec.status=old.status;
+    records[idx]=rec;editId=null;
+  }else{records.push(rec);}
+  showLoading('جاري الحفظ...');
+  isSaving=true;
+  saveRecordsToStore(rec).then(()=>{hideLoading();clearForm();switchTab('list');showToast(editId_was!==null?'✏️ تم تعديل الطلب':'✅ تم حفظ الطلب');}).catch(e=>{hideLoading();showToast('⚠️ خطأ في الحفظ: '+e.message);}).finally(()=>{isSaving=false;});
+}
+function triggerEdit(){if(editId!==null)saveRecord();else showToast('اختر طلباً من القائمة للتعديل');}
+function clearForm(){
+  ['f-name','f-phone','f-cost','f-complaint','f-recvdate','f-deldate'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-recvstaff').value='';
+  document.getElementById('f-recvdate').value=new Date().toISOString().slice(0,10);
+  updateDelDateMin();
+  document.getElementById('f-status').value='فحص';editId=null;
+  document.getElementById('form-title').textContent='إضافة طلب جديد';
+  document.getElementById('phone-hint').style.display='none';
+  document.getElementById('name-ac-list').classList.remove('open');
+  assignNewCustCode();
+  // reset brand
+  brandCtx.f=null;
+  document.getElementById('f-model-display').textContent='— اختر الماركة —';
+  document.getElementById('f-model').value='';
+  document.getElementById('f-variant').value='';document.getElementById('f-variant').disabled=true;document.getElementById('f-variant').placeholder='اختر الماركة أولاً...';
+  document.querySelectorAll('#brand-grid-f .brand-item').forEach(el=>el.classList.remove('selected'));
+  document.querySelectorAll('.model-ac-list').forEach(l=>l.classList.remove('open'));
+}
+function setStatus(id,s){
+  const r=records.find(r=>r.id===id);if(!r)return;
+  if(s==='تسليم'){openDeliveryModal(id);return;}
+  r.status=s;
+  renderTable();renderDashboard();renderDeliveryTable();
+  showToast('تم تغيير الحالة: '+sL(s));
+  saveRecordsToStore(r).then(()=>{renderTable();renderDashboard();renderDeliveryTable();}).catch(e=>showToast('⚠️ '+e.message));
+}
+function editRecord(id){
+  const rec=records.find(r=>r.id===id);if(!rec)return;
+  if(rec.locked){openUnlockModal(id);return;}
+  editId=id;
+  document.getElementById('f-name').value=rec.name;document.getElementById('f-phone').value=rec.phone;
+  // set brand
+  brandCtx.f=rec.model;
+  document.getElementById('f-model-display').textContent=rec.model||'— اختر الماركة —';
+  document.getElementById('f-model').value=rec.model||'';
+  document.querySelectorAll('#brand-grid-f .brand-item').forEach(el=>{el.classList.toggle('selected',el.textContent===rec.model);});
+  const vi=document.getElementById('f-variant');vi.disabled=!rec.model;vi.value=rec.variant||'';if(rec.model)vi.placeholder='اكتب للبحث في '+rec.model+'...';
+  document.getElementById('f-cost').value=rec.cost;document.getElementById('f-complaint').value=rec.complaint;
+  document.getElementById('f-recvdate').value=rec.recvdate;document.getElementById('f-deldate').value=rec.deldate||'';
+  document.getElementById('f-recvstaff').value=rec.recvstaff;
+  document.getElementById('f-status').value=rec.status;
+  document.getElementById('form-title').textContent='تعديل الطلب رقم '+id;
+  switchTab('add');
+}
+function deleteRecord(id){
+  const r=records.find(r=>r.id===id);
+  if(r&&r.locked){openUnlockModal(id);showToast('افتح القفل أولاً');return;}
+  if(confirm('حذف هذا الطلب؟')){showLoading('جاري الحذف...');deleteRecordFromStore(id).then(()=>{hideLoading();showToast('تم الحذف');}).catch(e=>{hideLoading();showToast('⚠️ خطأ: '+e.message);});}
+}
+
+// ═══════════════ DELIVERY PANEL ═══════════════
+function renderDeliveryTable(){
+  const q=(document.getElementById('del-search').value||'').toLowerCase();
+  const filtered=records.filter(r=>r.status!=='تسليم'&&(!q||r.name.toLowerCase().includes(q)||r.phone.includes(q)||(r.model||'').toLowerCase().includes(q)||(r.variant||'').toLowerCase().includes(q)));
+  const tbody=document.getElementById('del-pick-tbody');
+  if(!filtered.length){tbody.innerHTML='<tr><td colspan="7" class="empty-state">لا توجد طلبات مفتوحة</td></tr>';return;}
+  tbody.innerHTML=filtered.map(r=>`<tr>
+    <td style="color:#90b8e8;font-size:10px;">${r.id}</td>
+    <td style="font-weight:700;">${r.name}</td><td>${r.model||'-'}</td><td>${r.variant||'-'}</td><td>${r.phone}</td>
+    <td><span class="status-badge s-${r.status}">${sL(r.status)}</span></td>
+    <td><button class="btn-status btn-تسليم" onclick="openDeliveryPanel(${r.id})"><svg class="ic"><use href="#i-clipboard"/></svg>فتح</button></td>
+  </tr>`).join('');
+}
+function openDeliveryPanel(id){
+  const r=records.find(r=>r.id===id);if(!r)return;
+  deliveryEditId=id;
+  document.getElementById('del-form-title').innerHTML='<svg class="ic"><use href="#i-clipboard"/></svg>طلب #'+r.id+' — '+r.name;
+  document.getElementById('d-name').value=r.name;document.getElementById('d-phone').value=r.phone;
+  // set brand for d context
+  brandCtx.d=r.model||null;
+  document.getElementById('d-model-display').textContent=r.model||'— اختر الماركة —';
+  document.getElementById('d-model').value=r.model||'';
+  document.querySelectorAll('#brand-grid-d .brand-item').forEach(el=>{el.classList.toggle('selected',el.textContent===r.model);});
+  const dv=document.getElementById('d-variant');dv.disabled=!r.model;dv.value=r.variant||'';if(r.model)dv.placeholder='اكتب للبحث في '+r.model+'...';
+  document.getElementById('d-cost').value=r.cost||'';document.getElementById('d-finalcost').value=r.finalCost||r.cost||'';
+  document.getElementById('d-complaint').value=r.complaint||'';document.getElementById('d-recvdate').value=r.recvdate||'';
+  document.getElementById('d-deldate').value=new Date().toISOString().slice(0,10);
+  document.getElementById('d-recvstaff').value=r.recvstaff||'';document.getElementById('d-delstaff').value=r.delstaff||'';
+  document.getElementById('d-engineer').value=r.engineer||'';
+  document.getElementById('d-inspection').value=r.inspection||'';
+  buildStaffSelects();
+  lockDeliveryCreationFields();
+  document.getElementById('del-form-wrap').style.display='block';
+  document.getElementById('del-form-wrap').scrollIntoView({behavior:'smooth'});
+}
+// قفل خانات الإنشاء عند التسليم (غير قابلة للتعديل)
+function lockDeliveryCreationFields(){
+  ['d-name','d-phone','d-cost','d-complaint','d-variant'].forEach(id=>{const e=document.getElementById(id);if(e){e.readOnly=true;e.classList.add('field-locked');}});
+  ['d-recvstaff','d-recvdate'].forEach(id=>{const e=document.getElementById(id);if(e){e.disabled=true;e.classList.add('field-locked');}});
+  const bb=document.querySelector('#brand-wrap-d .brand-picker-btn');if(bb){bb.style.pointerEvents='none';bb.classList.add('field-locked');}
+}
+async function saveDeliveryRecord(){
+  if(deliveryEditId===null){showToast('اختر طلباً أولاً');return;}
+  const r=records.find(r=>r.id===deliveryEditId);if(!r)return;
+  r.name=document.getElementById('d-name').value.trim()||r.name;
+  r.phone=document.getElementById('d-phone').value.trim()||r.phone;
+  r.model=document.getElementById('d-model').value.trim()||r.model;
+  r.variant=document.getElementById('d-variant').value.trim();
+  r.cost=document.getElementById('d-cost').value||r.cost;
+  r.finalCost=document.getElementById('d-finalcost').value||'';
+  r.complaint=document.getElementById('d-complaint').value.trim()||r.complaint;
+  r.recvdate=document.getElementById('d-recvdate').value||r.recvdate;
+  r.deldate=document.getElementById('d-deldate').value||'';
+  r.recvstaff=document.getElementById('d-recvstaff').value||r.recvstaff;
+  r.delstaff=document.getElementById('d-delstaff').value||'';
+  r.engineer=document.getElementById('d-engineer').value||r.engineer||'';
+  r.inspection=document.getElementById('d-inspection').value.trim();
+  saveCustomModel(r.model,r.variant);
+  showLoading('جاري الحفظ...');
+  try{await saveRecordsToStore(r);hideLoading();renderTable();renderDashboard();renderDeliveryTable();showToast('✅ تم الحفظ — '+r.name);}
+  catch(e){hideLoading();showToast('⚠️ خطأ: '+e.message);}
+}
+async function confirmDeliveryFromPanel(){
+  if(deliveryEditId===null){showToast('اختر طلباً أولاً');return;}
+  const dname=document.getElementById('d-name').value.trim();
+  const dphone=document.getElementById('d-phone').value.trim();
+  const dmodel=document.getElementById('d-model').value.trim();
+  const dvariant=document.getElementById('d-variant').value.trim();
+  const dcost=document.getElementById('d-cost').value.trim();
+  const dfinalcost=document.getElementById('d-finalcost').value.trim();
+  const dcomplaint=document.getElementById('d-complaint').value.trim();
+  const drecvdate=document.getElementById('d-recvdate').value;
+  const ddeldate=document.getElementById('d-deldate').value;
+  const drecvstaff=document.getElementById('d-recvstaff').value;
+  const ddelstaff=document.getElementById('d-delstaff').value;
+  const dengineer=document.getElementById('d-engineer').value;
+  const dinspection=document.getElementById('d-inspection').value.trim();
+  const missing=[];
+  if(!dname)missing.push('اسم العميل');
+  if(!dphone)missing.push('رقم التليفون');
+  if(!dmodel)missing.push('الماركة');
+  if(!dvariant)missing.push('الموديل');
+  if(!dcost)missing.push('التكلفة');
+  if(!dfinalcost)missing.push('التكلفة النهائية');
+  if(!dcomplaint)missing.push('الشكوى');
+  if(!drecvdate)missing.push('تاريخ الاستلام');
+  if(!ddeldate)missing.push('تاريخ التسليم');
+  if(!drecvstaff)missing.push('موظف الاستلام');
+  if(!ddelstaff)missing.push('موظف التسليم');
+  if(!dengineer)missing.push('مهندس الصيانة');
+  if(!dinspection)missing.push('ملاحظات الفني');
+  if(missing.length){showToast('⚠️ يرجى ملء: '+missing.join(' | '));return;}
+  await saveDeliveryRecord();
+  const r=records.find(r=>r.id===deliveryEditId);if(!r)return;
+  r.status='تسليم';r.locked=true;r.deliveredAt=new Date().toISOString().slice(0,10);
+  showLoading('جاري الإغلاق...');
+  try{
+    await saveRecordsToStore(r);
+    hideLoading();
+    document.getElementById('del-form-wrap').style.display='none';deliveryEditId=null;
+    renderTable();renderDashboard();renderDeliveryTable();
+    showToast('📦 تم التسليم وإغلاق الطلب — '+r.name);
+  }catch(e){hideLoading();showToast('⚠️ خطأ: '+e.message);}
+}
+function cancelDeliveryPanel(){document.getElementById('del-form-wrap').style.display='none';deliveryEditId=null;}
+
+// ═══════════════ DELIVERY MODAL (from list) ═══════════════
+function openDeliveryModal(id){
+  const r=records.find(r=>r.id===id);if(!r)return;
+  pendingDeliveryId=id;
+  document.getElementById('delivery-info').innerHTML=`<strong>العميل: ${r.name}</strong>الجهاز: ${r.model||''} ${r.variant||''}<br/>التليفون: ${r.phone}<br/>الشكوى: ${r.complaint}`;
+  document.getElementById('delivery-final-cost-input').value=r.finalCost||r.cost||'';
+  document.getElementById('delivery-modal').classList.add('open');
+}
+function closeDeliveryModal(){document.getElementById('delivery-modal').classList.remove('open');pendingDeliveryId=null;}
+function confirmDelivery(){
+  if(pendingDeliveryId===null)return;
+  const r=records.find(r=>r.id===pendingDeliveryId);if(!r)return;
+  const fc=document.getElementById('delivery-final-cost-input').value.trim();
+  if(!fc||fc==='0'){showToast('⚠️ يرجى إدخال التكلفة النهائية قبل التسليم');return;}
+  r.finalCost=fc;
+  r.status='تسليم';r.locked=true;r.deliveredAt=new Date().toISOString().slice(0,10);
+  showLoading('جاري التسليم...');saveRecordsToStore(r).then(()=>{hideLoading();closeDeliveryModal();showToast('✅ تم التسليم — '+r.name);}).catch(e=>{hideLoading();showToast('⚠️ '+e.message);});
+}
+
+// ═══════════════ UNLOCK ═══════════════
+function openUnlockModal(id){pendingUnlockId=id;document.getElementById('unlock-pass').value='';document.getElementById('unlock-err').style.display='none';document.getElementById('unlock-modal').classList.add('open');}
+function closeUnlockModal(){document.getElementById('unlock-modal').classList.remove('open');pendingUnlockId=null;}
+// عرض تفاصيل الطلب (للجميع، بدون تعديل)
+function viewRecord(id){
+  const r=records.find(r=>r.id===id);if(!r)return;
+  const row=(l,v)=>`<div style="display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #f0f6ff;padding:4px 0;"><span style="color:var(--sub);font-weight:700;">${l}</span><span style="font-weight:600;text-align:left;">${(v===0||v)?v:'-'}</span></div>`;
+  document.getElementById('view-body').innerHTML=
+    row('كود العميل', r.custCode||fmtCustCode(r.id))+
+    row('العميل', r.name)+
+    row('التليفون', r.phone)+
+    row('الجهاز', ((r.model||'')+' '+(r.variant||'')).trim())+
+    row('الشكوى', r.complaint)+
+    row('التكلفة', r.cost?r.cost+' ج':'-')+
+    row('التكلفة النهائية', r.finalCost?r.finalCost+' ج':'-')+
+    row('تاريخ الاستلام', r.recvdate)+
+    row('تاريخ التسليم', r.deliveredAt||r.deldate)+
+    row('موظف الاستلام', r.recvstaff)+
+    row('موظف التسليم', r.delstaff)+
+    row('مهندس الصيانة', r.engineer)+
+    row('حالة الفحص', r.inspection)+
+    row('الحالة', sL(r.status));
+  document.getElementById('view-modal').classList.add('open');
+}
+function closeViewModal(){document.getElementById('view-modal').classList.remove('open');}
+function tryUnlock(){
+  const pass=document.getElementById('unlock-pass').value;const err=document.getElementById('unlock-err');
+  if(USERS[MANAGER_USER]&&pass===USERS[MANAGER_USER]){
+    const id=pendingUnlockId;closeUnlockModal();
+    const r=records.find(r=>r.id===id);if(r){r.locked=false;saveRecordsToStore(r).then(()=>showToast('تم فتح القفل')).catch(e=>showToast('⚠️ '+e.message));}
+    editRecord(id);showToast('🔓 تم فتح القفل');
+  }else{err.textContent='كلمة المرور غير صحيحة';err.style.display='block';}
+}
+
+// ═══════════════ RENDER TABLE ═══════════════
+function renderTable(){
+  const q=(document.getElementById('search-input').value||'').toLowerCase();
+  const sf=document.getElementById('filter-status').value;
+  const filtered=records.filter(r=>(!q||r.name.toLowerCase().includes(q)||(r.model||'').toLowerCase().includes(q)||r.phone.includes(q))&&(!sf||r.status===sf));
+  const tbody=document.getElementById('main-tbody');
+  if(!filtered.length){tbody.innerHTML='<tr><td colspan="14" class="empty-state">لا توجد بيانات</td></tr>';return;}
+  tbody.innerHTML=filtered.map(r=>{
+    const isLocked=r.locked||r.status==='تسليم';
+    const fc=r.finalCost?`<span class="final-cost-badge">${r.finalCost} ج</span>`:'-';
+    const btns=isLocked
+      ?`<button class="btn-status btn-تسليم" onclick="viewRecord(${r.id})"><svg class="ic"><use href="#i-search"/></svg>عرض</button>
+        <button class="btn-locked" onclick="openUnlockModal(${r.id})"><svg class="ic"><use href="#i-lock"/></svg>فتح</button>`
+      :`<button class="btn-status btn-فحص" onclick="setStatus(${r.id},'فحص')">فحص</button>
+        <button class="btn-status btn-انتظار" onclick="setStatus(${r.id},'انتظار')">انتظار الرد</button>
+        <button class="btn-status btn-انتهى" onclick="setStatus(${r.id},'انتهى')">انتهى</button>
+        <button class="btn-status btn-رفض" onclick="setStatus(${r.id},'رفض')">رفض</button>`;
+    return`<tr>
+      <td style="color:#90b8e8;font-size:10px;">${r.id}</td>
+      <td style="font-weight:700;">${r.name}</td><td>${r.model||'-'}</td><td>${r.variant||'-'}</td><td>${r.phone}</td>
+      <td>${r.cost?r.cost+' ج':'-'}</td><td>${fc}</td>
+      <td style="max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${r.complaint}">${r.complaint}</td>
+      <td style="font-size:10px;">${r.recvdate}</td><td style="font-size:10px;">${r.deldate||'-'}</td>
+      <td>${r.recvstaff}</td><td>${r.delstaff||'-'}</td>
+      <td><span class="status-badge s-${r.status}">${sL(r.status)}</span></td>
+      <td><div class="action-btns">${btns}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════ DASHBOARD ═══════════════
+let dashMonth='all',dashDay='';
+function thisMonth(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function lastMonth(){const d=new Date();d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function inDashMonth(r){
+  const d=r.recvdate||'';
+  if(dashMonth!=='all' && d.slice(0,7)!==dashMonth) return false;
+  if(dashDay && d.slice(8,10)!==dashDay) return false;
+  return true;
+}
+function setDashMonth(m,btn){
+  dashMonth=m||'all';
+  document.querySelectorAll('#month-bar .mbtn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  renderDashboard();
+}
+function setDashDay(v){ dashDay=v||''; renderDashboard(); }
+function sumSales(list){return list.reduce((s,r)=>{const c=parseFloat(r.finalCost||r.cost||0);return s+(isNaN(c)?0:c);},0);}
+function renderSalesCard(){
+  const total=sumSales(records.filter(inDashMonth));
+  const tv=document.getElementById('sales-total'); if(tv) tv.textContent=total.toLocaleString('ar-EG')+' ج';
+  const sp=document.getElementById('sales-spark'); if(!sp) return;
+  let series=[];
+  if(dashMonth!=='all' && !dashDay){
+    const [y,m]=dashMonth.split('-').map(Number);
+    const days=new Date(y,m,0).getDate();
+    for(let d=1;d<=days;d++){const key=dashMonth+'-'+String(d).padStart(2,'0');series.push(sumSales(records.filter(r=>r.recvdate===key)));}
+  } else if(dashMonth!=='all' && dashDay){
+    const key=dashMonth+'-'+dashDay; series=[sumSales(records.filter(r=>r.recvdate===key))];
+  } else {
+    const now=new Date();
+    for(let i=13;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);
+      const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      series.push(sumSales(records.filter(r=>r.recvdate===key)));}
+  }
+  const max=Math.max(1,...series);
+  sp.innerHTML=series.map(v=>`<div class="sbar" style="height:${Math.round(v/max*100)}%" title="${v.toLocaleString('ar-EG')} ج"></div>`).join('');
+}
+function renderEngineerSales(){
+  const el=document.getElementById('eng-sales'); if(!el) return;
+  const data=records.filter(inDashMonth);
+  const rows=STAFF.map(name=>({name,total:sumSales(data.filter(r=>r.engineer===name))})).filter(s=>s.total>0);
+  if(!rows.length){el.innerHTML='<div class="empty-state" style="grid-column:1/-1;">لا توجد مبيعات مسجّلة لمهندسين في هذه الفترة</div>';return;}
+  const max=Math.max(1,...rows.map(s=>s.total));
+  el.innerHTML=rows.map(s=>`<div class="staff-card">
+    <div class="staff-name"><svg class="ic"><use href="#i-tool"/></svg>${s.name}</div>
+    <div class="staff-row"><span class="lbl">مبيعات</span><div class="staff-track"><div class="staff-fill del" style="width:${Math.round(s.total/max*100)}%"></div></div><span class="staff-num" style="width:auto;min-width:24px;">${s.total.toLocaleString('ar-EG')}</span></div>
+  </div>`).join('');
+}
+const AR_MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function renderMonthChart(){
+  const el=document.getElementById('month-chart');if(!el)return;
+  const now=new Date();const cols=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    cols.push({lbl:AR_MONTHS[d.getMonth()],n:records.filter(r=>(r.recvdate||'').slice(0,7)===key).length});
+  }
+  const max=Math.max(1,...cols.map(c=>c.n));
+  el.innerHTML=cols.map(c=>`<div class="bar-col"><div class="bar-val">${c.n}</div><div class="bar" style="height:${Math.round(c.n/max*100)}%"></div><div class="bar-lbl">${c.lbl}</div></div>`).join('');
+}
+function renderStaffStats(){
+  const el=document.getElementById('staff-stats');if(!el)return;
+  const data=records.filter(inDashMonth);
+  const rows=STAFF.map(name=>({name,recv:data.filter(r=>r.recvstaff===name).length,del:data.filter(r=>r.delstaff===name).length}));
+  const max=Math.max(1,...rows.map(s=>Math.max(s.recv,s.del)));
+  el.innerHTML=rows.map(s=>`<div class="staff-card">
+    <div class="staff-name"><svg class="ic"><use href="#i-tool"/></svg>${s.name}</div>
+    <div class="staff-row"><span class="lbl">استلام</span><div class="staff-track"><div class="staff-fill recv" style="width:${Math.round(s.recv/max*100)}%"></div></div><span class="staff-num">${s.recv}</span></div>
+    <div class="staff-row"><span class="lbl">تسليم</span><div class="staff-track"><div class="staff-fill del" style="width:${Math.round(s.del/max*100)}%"></div></div><span class="staff-num">${s.del}</span></div>
+  </div>`).join('');
+}
+function renderDashboard(){
+  const data=records.filter(inDashMonth);
+  const t=data.length,f=data.filter(r=>r.status==='فحص').length,wa=data.filter(r=>r.status==='انتظار').length,dn=data.filter(r=>r.status==='انتهى').length,dl=data.filter(r=>r.status==='تسليم').length,rj=data.filter(r=>r.status==='رفض').length;
+  const money=data.reduce((s,r)=>{const c=parseFloat(r.finalCost||r.cost||0);return s+(isNaN(c)?0:c);},0);
+  document.getElementById('stats-row').innerHTML=`
+    <div class="stat-card"><div class="stat-label">إجمالي الطلبات</div><div class="stat-num blue">${t}</div></div>
+    <div class="stat-card"><div class="stat-label">قيد الفحص</div><div class="stat-num amber">${f}</div></div>
+    <div class="stat-card"><div class="stat-label">بانتظار العميل</div><div class="stat-num" style="color:#6d28d9;">${wa}</div></div>
+    <div class="stat-card"><div class="stat-label">تم الانتهاء</div><div class="stat-num green">${dn}</div></div>
+    <div class="stat-card"><div class="stat-label">تم التسليم</div><div class="stat-num cyan">${dl}</div></div>
+    <div class="stat-card"><div class="stat-label">تم الرفض</div><div class="stat-num red">${rj}</div></div>`;
+  if(!document.getElementById('range-from').value){
+    const now=new Date();
+    document.getElementById('range-from').value=new Date(now.getFullYear(),now.getMonth(),1).toISOString().slice(0,10);
+    document.getElementById('range-to').value=now.toISOString().slice(0,10);
+  }
+  renderSalesCard();
+  renderMonthChart();
+  renderStaffStats();
+  renderEngineerSales();
+  if(currentUser===MANAGER_USER)renderUsersTable();
+}
+function renderRecent(){
+  const tb=document.getElementById('dash-tbody'); if(!tb)return;
+  const recent=[...records].reverse().slice(0,15);
+  tb.innerHTML=recent.length?recent.map(r=>`<tr>
+    <td style="color:#90b8e8;font-size:10px;">${r.id}</td>
+    <td style="font-weight:700;">${r.name}</td><td>${r.model||'-'}</td><td>${r.variant||'-'}</td>
+    <td style="font-size:10px;">${r.recvdate}</td>
+    <td><span class="status-badge s-${r.status}">${sL(r.status)}</span></td>
+    <td>${r.finalCost?'<span class="final-cost-badge">'+r.finalCost+' ج</span>':'-'}</td>
+  </tr>`).join(''):'<tr><td colspan="7" class="empty-state">لا توجد طلبات حتى الآن</td></tr>';
+}
+
+function calcRangeCost(){
+  const from=document.getElementById('range-from').value;const to=document.getElementById('range-to').value;
+  if(!from||!to){showToast('يرجى تحديد تاريخ البداية والنهاية');return;}
+  const total=records.filter(r=>r.recvdate>=from&&r.recvdate<=to).reduce((sum,r)=>{const c=parseFloat(r.finalCost||r.cost||0);return sum+(isNaN(c)?0:c);},0);
+  const el=document.getElementById('range-total');
+  el.innerHTML='<svg class="ic"><use href="#i-money"/></svg>'+total.toLocaleString('ar-EG')+' جنيه';el.style.display='block';
+}
+
+// ═══════════════ HELPERS ═══════════════
+function sL(s){if(s==='فحص')return'قيد الفحص';if(s==='انتظار')return'بانتظار رد العميل';if(s==='انتهى')return'تم الانتهاء';if(s==='رفض')return'تم الرفض';if(s==='تسليم')return'تم التسليم';return s;}
+
+// ═══════════════ DATE MIN ENFORCEMENT ═══════════════
+function updateDelDateMin(){
+  const rv=document.getElementById('f-recvdate').value;
+  const dd=document.getElementById('f-deldate');
+  if(rv){
+    dd.min=rv;
+    if(dd.value&&dd.value<rv)dd.value='';
+  }
+}
+function enforceDelDate(){
+  const rv=document.getElementById('f-recvdate').value;
+  const dd=document.getElementById('f-deldate');
+  if(rv&&dd.value&&dd.value<rv){dd.value='';showToast('⚠️ تاريخ التسليم لا يمكن أن يكون قبل تاريخ الاستلام');}
+}
+
+// ═══════════════ CHANGE PASSWORD ═══════════════
+function openChgPassModal(){
+  ['cp-old','cp-new','cp-confirm'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cp-err').style.display='none';
+  document.getElementById('chgpass-modal').classList.add('open');
+}
+function closeChgPassModal(){document.getElementById('chgpass-modal').classList.remove('open');}
+function doChangePassword(){
+  const old=document.getElementById('cp-old').value;
+  const nw=document.getElementById('cp-new').value;
+  const cf=document.getElementById('cp-confirm').value;
+  const err=document.getElementById('cp-err');
+  if(!old||!nw||!cf){err.textContent='يرجى ملء جميع الحقول';err.style.display='block';return;}
+  if(USERS[currentUser]!==old){err.textContent='كلمة المرور الحالية غير صحيحة';err.style.display='block';return;}
+  if(nw.length<4){err.textContent='كلمة المرور الجديدة قصيرة جداً (4 أحرف على الأقل)';err.style.display='block';return;}
+  if(nw!==cf){err.textContent='كلمة المرور الجديدة غير متطابقة';err.style.display='block';return;}
+  USERS[currentUser]=nw;
+  saveUsersToStore().catch(e=>console.error(e));
+  closeChgPassModal();
+  showToast('✅ تم تغيير كلمة المرور بنجاح');
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function switchTab(tab){
+  const tabs=['dashboard','recent','add','delivery','list'];
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',tabs[i]===tab));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+  // حفظ التبويب الحالي
+  if(window.currentUser){sessionStorage.setItem('3com_tab',tab);}
+  if(tab==='dashboard')renderDashboard();
+  if(tab==='recent')renderRecent();
+  if(tab==='list')renderTable();
+  if(tab==='delivery')renderDeliveryTable();
+}
+
+// ═══════════════ USERS PANEL TOGGLE ═══════════════
+function toggleUsersPanel(){
+  const body=document.getElementById('users-panel-body');
+  const badge=document.getElementById('users-panel-badge');
+  const isOpen=body.classList.contains('open');
+  body.classList.toggle('open',!isOpen);
+  badge.textContent=isOpen?'▼ فتح':'▲ إغلاق';
+}
+function openManageModal(){
+  if(currentUser!==MANAGER_USER){showToast('هذه الصلاحية للمدير فقط');return;}
+  renderUsersTable();
+  document.getElementById('manage-modal').classList.add('open');
+}
+function closeManageModal(){
+  const el=document.getElementById('manage-modal');
+  if(el)el.classList.remove('open');
+}
+
+// ═══════════════ CONNECTION MONITOR ═══════════════
+function updateConnDot(){
+  const dot=document.getElementById('conn-dot');if(!dot)return;
+  if(!navigator.onLine){dot.className='conn-dot offline';dot.title='غير متصل بالإنترنت';}
+  // لو متصل: نترك حالة المزامنة اللحظية (setSyncDot) تتحكم في اللون
+}
+window.addEventListener('online', async ()=>{
+  // عند عودة الاتصال: أعد تحميل البيانات وحدّث الشاشة
+  if(typeof setSyncDot==='function') setSyncDot('syncing');
+  if(typeof loadAllData==='function'){ await loadAllData(); if(typeof refreshUI==='function') refreshUI(); }
+  if(typeof setSyncDot==='function') setSyncDot('online');
+});
+window.addEventListener('offline',updateConnDot);
+updateConnDot();
+
+
+
+// ══ إدارة الجلسة ══
+let currentUser = '';
+Object.defineProperty(window, 'currentUser', {
+  get: () => currentUser,
+  set: v => { currentUser = v; },
+  configurable: true
+});
+
+function showApp(user, tab) {
+  document.getElementById('login-screen').style.display = 'none';
+  const appEl = document.getElementById('app-screen');
+  appEl.style.display = 'flex';
+  document.getElementById('logged-user').textContent = 'مرحباً، ' + user;
+  const bm=document.getElementById('btn-manage'); if(bm) bm.style.display=(user===MANAGER_USER)?'':'none';
+  document.getElementById('f-recvdate').value = new Date().toISOString().slice(0,10);
+  updateDelDateMin();
+  buildStaffSelects();
+  buildBrandGrid('brand-grid-f','f');
+  buildBrandGrid('brand-grid-d','d');
+  const dp=document.getElementById('day-pick');
+  if(dp && dp.options.length<=1){for(let i=1;i<=31;i++){const o=document.createElement('option');o.value=String(i).padStart(2,'0');o.textContent=i;dp.appendChild(o);}}
+  assignNewCustCode();
+  switchTab(tab || 'dashboard');
+}
+
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const usersObj = USERS;
+  if(usersObj[u] !== undefined && usersObj[u] === p) {
+    currentUser = u;
+    window.currentUser = u;
+    sessionStorage.setItem('3com_user', u);
+    sessionStorage.setItem('3com_tab', 'dashboard');
+    document.getElementById('login-err').style.display = 'none';
+    showApp(u, 'dashboard');
+    renderDashboard(); renderTable();
+    if(typeof renderDeliveryTable === 'function') renderDeliveryTable();
+  } else {
+    document.getElementById('login-err').style.display = 'block';
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  if(e.key === 'Enter') {
+    const lu = document.getElementById('login-user');
+    const lp = document.getElementById('login-pass');
+    if(document.activeElement === lu || document.activeElement === lp) doLogin();
+  }
+});
+
+function doLogout() {
+  currentUser = '';
+  window.currentUser = '';
+  sessionStorage.removeItem('3com_user');
+  sessionStorage.removeItem('3com_tab');
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+}
+
+// ══ استعادة الجلسة عند Refresh ══
+async function restoreSession() {
+  const savedUser = sessionStorage.getItem('3com_user');
+  const savedTab = sessionStorage.getItem('3com_tab') || 'dashboard';
+  if(!savedUser) return;
+
+  // اظهر شاشة تحميل
+  const loginEl = document.getElementById('login-screen');
+  loginEl.style.cssText = 'display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(160deg,#0a1e3d,#1a3a6b,#8b1a1a);';
+  loginEl.innerHTML = `<div style="text-align:center;color:#fff;font-family:Arial;">
+    <div style="display:flex;align-items:flex-end;justify-content:center;">
+      <span style="font-size:100px;font-weight:900;color:#e74c3c;line-height:1;">3</span>
+      <span style="font-size:58px;font-weight:800;color:#fff;letter-spacing:4px;padding-bottom:8px;">com</span>
+    </div>
+    <div id="load-msg" style="font-size:14px;color:rgba(255,255,255,.75);margin:16px 0;">جاري تحميل البيانات...</div>
+    <div style="width:44px;height:44px;border:4px solid rgba(255,255,255,.2);border-top-color:#e74c3c;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto;"></div>
+    <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+  </div>`;
+
+  // حمّل البيانات
+  const ok = await loadAllData();
+
+  // تحقق من المستخدم
+  const usersObj = USERS;
+  if(usersObj[savedUser] !== undefined) {
+    currentUser = savedUser;
+    window.currentUser = savedUser;
+    showApp(savedUser, savedTab);
+    renderDashboard(); renderTable();
+    if(typeof renderDeliveryTable === 'function') renderDeliveryTable();
+    switchTab(savedTab);
+  } else {
+    sessionStorage.removeItem('3com_user');
+    sessionStorage.removeItem('3com_tab');
+    location.reload();
+  }
+}
+
+// ══ تشغيل عند تحميل الصفحة ══
+window.addEventListener('load', async function() {
+  await loadAllData();
+  startRealtimeSync();
+  await restoreSession();
+});
+
+</script>
+</body>
+</html>
